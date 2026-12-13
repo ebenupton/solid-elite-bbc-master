@@ -167,6 +167,9 @@
 
  INCLUDE "3-assembled-output/elite-data-hot.asm"
 
+ ASSERT RUGAL - RUPLA = NRU%    \ PDESC searches both tables from NRU% to 1
+ ASSERT RUTOK - RUGAL = NRU%
+
 .HZDATA_END%
 
 .HZ_END                 \ (HAZEL holds the game data only: the renderer
