@@ -223,18 +223,12 @@
 
  sohyp2  = 11           \ Sound 11 = Hyperspace drive engaged 2
 
- NRU% = 0               \ The number of planetary systems with extended system
-                        \ description overrides in the RUTOK table
-                        \
-                        \ NRU% is set to 0 in the original source, but this is a
-                        \ bug, as it should match the number of entries in the
-                        \ RUGAL table
-                        \
-                        \ This bug causes the Data on System screen to crash the
-                        \ game for a small number of systems - for example, the
-                        \ game will freeze if you bring up the Data on System
-                        \ screen after docking at Biarge in the first galaxy
-                        \ during the Constrictor mission
+ NRU% = 26              \ Number of system description overrides in RUPLA
+                        \ and RUGAL. The original's zero makes PDESC's DEY
+                        \ wrap to 255 and search past both tables. A false
+                        \ match can hang the Data on System screen, e.g.
+                        \ when docked at Inzaan in galaxy 8 or at Biarge
+                        \ in galaxy 1 during the Constrictor mission.
 
  RE = &23               \ The obfuscation byte used to hide the recursive tokens
                         \ table from crackers viewing the binary code
