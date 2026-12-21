@@ -1036,8 +1036,8 @@ ASSERT LO(R_DISCL0) = LO(R_DISCL1) AND LO(R_DISCR0) = LO(R_DISCR1)
 .fds9
  LDA #1                 \ no disc
  STA R_NDT
- LDA #0
- STA R_NDB
+ STZ R_NDB
+ STZ F_DROK             \ (R_DISCROWS empties the old rows: none are kept)
  CLC                    \ (C clear: the disc layer, R_DISCROWS)
  JMP T_DISCROWS
 
@@ -1132,8 +1132,9 @@ ASSERT LO(R_DISCL0) = LO(R_DISCL1) AND LO(R_DISCR0) = LO(R_DISCR1)
 \ half-width table), centre (f_cx, f_cxh, f_cy) and radius, the same window
 \ (R_CL, R_CR, R_CT, R_CB), and no polygon since (R_POLY's edge tables share
 \ R_NDISCL/R: it clears F_DROK). Rows NDT..NDB are then as fdk_build left
-\ them (R_DISCROWS and f_disc2 write only the rows outside them), and R_NDT
-\ and R_NDB are put back. (The planet's position, size and window are the
+\ them (R_DISCROWS and f_disc2 write only the rows outside them, except
+\ when they empty a buffer's old rows, a frame with no disc (fds9) or no
+\ second disc (fd29), which clear F_DROK), and R_NDT and R_NDB are put back. (The planet's position, size and window are the
 \ same in a quarter of the builds of the gate's run.) What changes as a disc
 \ moves (the low bytes of cy and cx, and r) is compared first and, when it
 \ has changed, is all that is noted, with F_DROK clear: the rest of the key
@@ -1826,7 +1827,8 @@ f_cx = fpr_cx + 1       \ (the operand of ADC # in the slow disc loop)
  LDA #&FF               \ no rows (as R_DISC2 keeps them: 255, 0)
  STA R_NDT
  STZ R_NDB
- BRA fd22
+ STZ F_DROK             \ (fd22 empties the old second disc's rows, which may
+ BRA fd22               \ be among the kept rows: none are kept)
 .fd28
  RTS
 
