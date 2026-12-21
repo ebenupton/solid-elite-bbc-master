@@ -45,7 +45,7 @@
 \
 \ ******************************************************************************
 
- CODE% = &1F46
+ CODE% = &1F51
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/memory-map.md; the glue area, elite-glue.asm,
@@ -11823,52 +11823,16 @@ ENDIF
 
  JSR H_BOMB             \ Port: a new bolt for the renderer (gfx-hooks.asm)
 
- LDY #1                 \ We now want to loop through the 10 (BOMBTBX, BOMBTBY)
-                        \ coordinates, drawing a total of 9 lines between them
-                        \ to make the lightning effect, so set an index in Y
-                        \ to point to the end-point for each line, starting with
-                        \ the second coordinate pair
+                        \ Port: the original's loop that drew the bolt's nine
+                        \ lines is gone: BOMBOFF gets here only with QQ11 = 0,
+                        \ and never inside HFS1 (GFORCE = 0), where H_LLINE
+                        \ draws nothing, so the loop wrote only the drawing
+                        \ temporaries XX12 and XX15. It left Y = 10 with the C
+                        \ and Z flags set (CPY #10), and BOMBON's DORND reads
+                        \ the C flag, so these are set as it left them
 
- LDA BOMBTBX            \ Store the first coordinate pair from (BOMBTBX,
- STA XX12               \ BOMBTBY) in (XX12, XX12+1)
- LDA BOMBTBY
- STA XX12+1
-
-.BOMBL1
-
-\JSR CLICK              \ This instruction is commented out in the original
-                        \ source
-
- LDA XX12               \ Set (X1, Y1) = (XX12, XX12+1)
- STA X1                 \
- LDA XX12+1             \ so the start point for this line
- STA Y1
-
- LDA BOMBTBX,Y          \ Set X2 = Y-th x-coordinate from BOMBTBX
- STA X2
-
- STA XX12               \ Set XX12 = X2
-
- LDA BOMBTBY,Y          \ Set Y2 = Y-th y-coordinate from BOMBTBY, so we now
- STA Y2                 \ have:
-                        \
-                        \   (X2, Y2) = Y-th coordinate from (BOMBTBX, BOMBTBY)
-
- STA XX12+1             \ Set XX12+1 = Y2, so we now have
-                        \
-                        \   (XX12, XX12+1) = (X2, Y2)
-                        \
-                        \ so in the next loop iteration, the start point of the
-                        \ line will be the end point of this line, making the
-                        \ zig-zag lines all join up like a lightning bolt
-
- JSR H_LLINE            \ Draw a line from (X1, Y1) to (X2, Y2) (Port: recorded
-                        \ for the renderer in record mode, gfx-hooks.asm)
-
- INY                    \ Increment the loop counter
-
- CPY #10                \ If Y < 10, loop back until we have drawn all the lines
- BCC BOMBL1
+ LDY #10
+ CPY #10
 
 .BOMBR1
 

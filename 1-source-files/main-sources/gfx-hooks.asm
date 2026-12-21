@@ -292,8 +292,8 @@
 \ The energy bomb's lightning: BOMBOFF draws nine lines with LOIN (EOR), and
 \ is called again with the same coordinates to remove them. In record mode
 \ H_BOMB (at BOMBOFF, in the space view) has the frame layer copy the bolt's
-\ points (F_BOMB: the frame draws the last bolt drawn), and H_LLINE draws
-\ nothing (Y kept, as LOIN keeps it; A and X are dead after BOMBOFF)
+\ points (F_BOMB: the frame draws the last bolt drawn). BOMBOFF's loop of
+\ nine lines, which drew nothing in record mode (H_LLINE), is gone
 
 .H_BOMB
  LDA QQ11
@@ -303,9 +303,3 @@
 .hbm9
  RTS
 
-.H_LLINE
- LDA QQ11
- ORA GFORCE
- BEQ P%+5
- JMP LOIN
- RTS

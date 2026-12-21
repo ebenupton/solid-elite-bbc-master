@@ -3511,8 +3511,7 @@ FGZ = 4 + 1 + 2 + 9 + 1 + 2
 
 \ F_BOMB: BOMBOFF is about to draw the energy bomb's bolt (H_BOMB): its
 \ nine lines join the ten points BOMBTBX/BOMBTBY, which BOMBON set; copy
-\ them, so the frame draws the last bolt drawn (its LOIN calls, H_LLINE,
-\ record nothing)
+\ them, so the frame draws the last bolt drawn
 
 .F_BOMB
  LDX #9
