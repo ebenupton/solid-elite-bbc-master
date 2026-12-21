@@ -690,6 +690,13 @@ ASSERT XX0 = XX16 + 18
  JSR T_KOFF             \ (no kept rows: docs/renderer.md)
  JMP f_reset            \ not a space view: just forget what was recorded
 
+ \ Port (the CPC port's census, made on this code): of &06-&27, the game
+ \ reads none of SC (&0A, &0B), P (&0C-&0E), COL (&11) and K3+2..K3+9
+ \ (&16-&1D) after the frame returns before writing it, so those are not
+ \ kept; K3 and K3+1, K4 (SHPPT reads K3+1 and K4 that PROJ's overflow exit
+ \ leaves) and the rest are. FPOISON (a test build) poisons the others at
+ \ the frame's end instead, to show that nothing reads them
+
 .ff1                    \ (G_FRAME has run L_SUN, the light for the next
                         \ iteration's ships, in game context)
 
@@ -699,8 +706,10 @@ ASSERT XX0 = XX16 + 18
  \ vertices in XX3, page 1 from &0100, under the stack
  \ (2-build-files/records/stack.mjs)
  FOR z, &06, &27
+ IF NOT((z >= &0A AND z <= &0E) OR z = &11 OR (z >= &16 AND z <= &1D))
   LDA z
   STA f_zsv + z - &06
+ ENDIF
  NEXT
  FOR z, 0, 15
  IF z <> LSX - FZ
@@ -788,8 +797,14 @@ ASSERT XX0 = XX16 + 18
  ENDIF
  NEXT
  FOR z, &06, &27
+ IF NOT((z >= &0A AND z <= &0E) OR z = &11 OR (z >= &16 AND z <= &1D))
   LDA f_zsv + z - &06
   STA z
+ ELIF FPOISON
+  LDA #&A5               \ (a test build: the bytes not kept poisoned)
+  EOR MCNT
+  STA z
+ ENDIF
  NEXT
 
  LDA #4                 \ CPU back to main RAM, and flip at the next vsync

@@ -46,6 +46,8 @@ RASTBANK = 5            \ the rasteriser: bank 5, its disc window (&8000-&8FFF) 
 RASTPOLY = &85          \ the shared region (&9000-&BFFF); ANDY over bank 5, its
                         \ polygon window
 GFXBANK = 6
+FPOISON = FALSE         \ (TRUE: a test build, F_FRAME poisons the zero page bytes it
+                        \ does not keep, gfx-frame.asm)
 MERIDBANK = 7           \ the meridian window (gfx-merid.asm): bank 7, after the
                         \ cold area
 ELITEBANK = HOMEBANK
