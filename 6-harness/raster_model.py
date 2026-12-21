@@ -327,6 +327,19 @@ def dot_pixels(x, y, s):
     return [(px, py) for px, py in pts if px <= 255 and py <= 255]
 
 
+def m_clip(m):
+    """the clip window as the machine has it (R_CL, R_CR, R_CT, R_CB)"""
+    return tuple(m.mem[ZP[n]] for n in ('R_CL', 'R_CR', 'R_CT', 'R_CB'))
+
+
+def star_ss(s, x, y, clip):
+    """a star record's R_SS: its size s, with bit 7 (clip it) unless the star
+    is inside the window (x .. x+1 within CL .. CR, y within CT .. CB), as
+    the game's records are (R_STARPLOT plots those without clipping)"""
+    cl, cr, ct, cb = clip
+    return s if cl <= x and x + 1 <= cr and ct <= y <= cb else s | 0x80
+
+
 def star_ref(ref, x, y, s, scol):
     """A star: per row, per byte, its in-window pixels are set to scol only
     if all of them are black."""
@@ -911,7 +924,7 @@ class Tester:
             for i, (x, y, s) in enumerate(stars):
                 m.wr('R_SX', x, i)
                 m.wr('R_SY', y, i)
-                m.wr('R_SS', s, i)
+                m.wr('R_SS', star_ss(s, x, y, self.clip), i)
             cyc_p = m.call('R_STARPLOT')
             pre = bytes(ref.b)
             for x, y, s in stars:
@@ -1147,12 +1160,13 @@ def bench(m, rnd):
     m.clearall()
     m.wr('R_SN', NSTARS)
     for i in range(NSTARS):
-        m.wr('R_SX', rnd.randrange(256), i); m.wr('R_SY', rnd.randrange(192), i); m.wr('R_SS', rnd.randrange(1, 4), i)
+        x_, y_ = rnd.randrange(256), rnd.randrange(192)
+        m.wr('R_SX', x_, i); m.wr('R_SY', y_, i); m.wr('R_SS', star_ss(rnd.randrange(1, 4), x_, y_, m_clip(m)), i)
     out.append('R_STARPLOT %d stars (mixed sizes): %d cycles' % (NSTARS, m.call('R_STARPLOT')))
     out.append('R_STARERASE %d stars (mixed sizes): %d cycles' % (NSTARS, m.call('R_STARERASE')))
     for sz in (1, 2, 3):
         for i in range(NSTARS):
-            m.wr('R_SS', sz, i)
+            m.wr('R_SS', star_ss(sz, m.rd('R_SX', i), m.rd('R_SY', i), m_clip(m)), i)
         m.call('R_DISCROWS')
         c = m.call('R_STARPLOT')
         e = m.call('R_STARERASE')

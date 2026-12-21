@@ -15115,7 +15115,9 @@ ENDIF
  STA SZ,Y               \ z_hi so the new particle starts in the far distance
  STA ZZ
 
- BRA STC1               \ Jump up to STC1 to draw this new particle (A need not
+ JMP STC1k              \ Jump to STC1k to draw this new particle (Port: STC1's
+                        \ copy for a new particle, which can be outside the
+                        \ frame's window: STL1X) (A need not
                         \ be set to y_hi: PIXEL2 starts by loading X1 into A)
 
  ASSERT QSH = QSL + 512 AND LO(QSL) = 0
@@ -15146,160 +15148,6 @@ ENDIF
 
  EQUB 0                 \ FILLKL: the row's first key number (16, 32, ... 112)
 
-
-\ ******************************************************************************
-\
-\       Name: STL1X
-\       Type: Subroutine
-\   Category: Stardust
-\    Summary: Port: STL1's out-of-line pieces, reached by JMP or JSR (a block
-\             of its own, so that the hot pass's flow can place it apart)
-\
-\ ******************************************************************************
-
-.stl_dvc
-
-                        \ Port: STL1 from stl_dvr to stl_dvj for stl_dvs (DELTA
-                        \ >= z_hi, rare), whose q may be 64 or more, beyond the
-                        \ offset table: the same, with each MLU3 by MU11
-                        \ (stl_mq)
-
- ORA #1                 \ Q = q, as stl_dvr
- STA Q
-
- LDA SZL,Y              \ (z_hi z_lo) = (z_hi z_lo) - DELT4(1 0), with the C
- SBC DELT4              \ that came here, as stl_dvr
- STA SZL,Y
- LDA SZ,Y
- SBC DELT4+1
- STA SZ,Y
-
- LDA SY,Y               \ Y1 = y_hi, (A P) = |y_hi| * Q, C clear
- STA Y1
- AND #%01111111
- JSR stl_mq
-
- TAX                    \ (S R) = YY(1 0) = (A P) + y, as mlqj
- LDA P
- ADC SYL,Y
- STA R
- TXA
- ADC Y1
- STA S
-
- LDA SX,Y               \ X1 = x_hi, (A P) = |x_hi| * Q, C clear
- STA X1
- AND #%01111111
- JSR stl_mq
-
- TAX                    \ XX(1 0) = (A P) + x, as mlrj
- LDA P
- ADC SXL,Y
- STA XX
- TXA
- ADC X1
- STA XX+1
-
- JMP stl_dvj
-
-.stl_mq
-
- STA P                  \ (A P) = |A| * q (P = |A|, T = q - 1; q >= 1) by
- LDX Q                  \ MU11, which keeps Y and returns with C clear
- DEX
- STX T
- LDA P
- JMP MU11
-
-.stqpat
-
-                        \ Port: STARS1's patch of -beta into stld's addition:
-                        \ T1 = -beta (sign-magnitude), T its sign, and T1 EOR
-                        \ &80 = beta (here, out of the reach of STL1's
-                        \ branches)
-
- LDA BETA
- STA stq5+1
- EOR #%10000000
- STA stq2+1
- STA stq4+1
- STA stq7+1
- AND #%10000000
- STA stq1+1
- STA stq3+1
- STA stq6+1
- STA stq8+1
- RTS
-
-.mlad8
-
-                        \ Port: MLSA's different signs: MU8 in line, as in
-                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
-                        \ copies, which stl_pat reaches within 256 bytes of
-                        \ MLSA)
-
- LDA R
- SEC
- SBC P
- TAX
- BEQ mlaz8
- LDA S
- SBC T1
- BPL mlab8
-.mlaa8
- EOR T
- CLC
- JMP mlaj
-.mlaz8
- LDA S
- SBC T1
- CMP #%10000001
- BCS mlaa8
-.mlab8
- LDA P
- SEC
- SBC R
- TAX
- LDA T1
- EOR #%10000000
- SBC S
- EOR T
- JMP mlaj
-
-.mlcd8
-
-                        \ Port: MLS2A's different signs: MU8 in line, as in
-                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
-                        \ copies, which stl_pat reaches within 256 bytes of
-                        \ MLSA)
-
- LDA R
- SEC
- SBC P
- TAX
- BEQ mlcz8
- LDA S
- SBC T1
- BPL mlcb8
-.mlca8
- EOR T
- CLC
- JMP mlcj
-.mlcz8
- LDA S
- SBC T1
- CMP #%10000001
- BCS mlca8
-.mlcb8
- LDA P
- SEC
- SBC R
- TAX
- LDA T1
- EOR #%10000000
- SBC S
- EOR T
- JMP mlcj
 
 \ ******************************************************************************
 \
@@ -49975,6 +49823,235 @@ ENDMACRO
 
  EQUB &F0               \ This value just has to be higher than &80 to act as a
                         \ terminator for the IKNS matching process in FILLKL
+
+\ ******************************************************************************
+\
+\       Name: STL1X
+\       Type: Subroutine
+\   Category: Stardust
+\    Summary: Port: STL1's out-of-line pieces, reached by JMP or JSR (a block
+\             of its own, here, late in the hot pass, so that the flow puts
+\             it in bank 4, and STL1 keeps its room in main RAM)
+\
+\ ******************************************************************************
+
+.stl_dvc
+
+                        \ Port: STL1 from stl_dvr to stl_dvj for stl_dvs (DELTA
+                        \ >= z_hi, rare), whose q may be 64 or more, beyond the
+                        \ offset table: the same, with each MLU3 by MU11
+                        \ (stl_mq)
+
+ ORA #1                 \ Q = q, as stl_dvr
+ STA Q
+
+ LDA SZL,Y              \ (z_hi z_lo) = (z_hi z_lo) - DELT4(1 0), with the C
+ SBC DELT4              \ that came here, as stl_dvr
+ STA SZL,Y
+ LDA SZ,Y
+ SBC DELT4+1
+ STA SZ,Y
+
+ LDA SY,Y               \ Y1 = y_hi, (A P) = |y_hi| * Q, C clear
+ STA Y1
+ AND #%01111111
+ JSR stl_mq
+
+ TAX                    \ (S R) = YY(1 0) = (A P) + y, as mlqj
+ LDA P
+ ADC SYL,Y
+ STA R
+ TXA
+ ADC Y1
+ STA S
+
+ LDA SX,Y               \ X1 = x_hi, (A P) = |x_hi| * Q, C clear
+ STA X1
+ AND #%01111111
+ JSR stl_mq
+
+ TAX                    \ XX(1 0) = (A P) + x, as mlrj
+ LDA P
+ ADC SXL,Y
+ STA XX
+ TXA
+ ADC X1
+ STA XX+1
+
+ JMP stl_dvj
+
+.stl_mq
+
+ STA P                  \ (A P) = |A| * q (P = |A|, T = q - 1; q >= 1) by
+ LDX Q                  \ MU11, which keeps Y and returns with C clear
+ DEX
+ STX T
+ LDA P
+ JMP MU11
+
+.STC1k
+
+                        \ Port: STC1 to stmn for KILL1's new particle, whose
+                        \ screen x can be outside the frame's window (|x_hi| up
+                        \ to 127, where STL1's others have |x_hi| < 120): as
+                        \ STC1, but R_SS gets bit 7 (clip it: R_STARPLOT) when
+                        \ the particle's x, or the x + 1 of its dash, is
+                        \ outside 2 to 253 (each frame's window, as every
+                        \ other record of STL1's is inside it)
+
+ LDA X1                 \ X = X1 + 128, as STC1
+ BPL stk1
+ EOR #%01111111
+ INC A
+
+.stk1
+
+ EOR #%10000000
+ TAX
+
+ LDA Y1                 \ The y-coordinate, as STC1
+ BPL stk3
+ AND #%01111111
+ CMP #Y
+ BCS stko
+ EOR #%11111111
+ ADC #1
+ BRA stk2
+
+.stko
+
+ LDA #0                 \ Off screen: R_SS = 0, as stmo
+ STA R_SS,Y
+ JMP stmn
+
+.stk3
+
+ CMP #Y
+ BCS stko
+
+.stk2
+
+ STA T                  \ As stm2, with bit 7 of R_SS set if x < 2 or x >= 253
+ EOR #%11111111
+ ADC #Y+1
+ STA R_SY,Y
+ TXA
+ STA R_SX,Y
+ CMP #2
+ BCC stk4
+ CMP #253
+ LDA #0
+ BCC stk5
+
+.stk4
+
+ LDA #%10000000
+
+.stk5
+
+ STA stk6+1
+ LDA #2
+ LDX ZZ
+ CPX #80
+ BCS P%+4
+ LDA #3
+
+.stk6
+
+ ORA #0                 \ (the clip bit, from above)
+ STA R_SS,Y
+ AND #%01111111         \ (A = the size, N and Z as STC1 leaves them)
+ JMP stmn
+
+.stqpat
+
+                        \ Port: STARS1's patch of -beta into stld's addition:
+                        \ T1 = -beta (sign-magnitude), T its sign, and T1 EOR
+                        \ &80 = beta (here, out of the reach of STL1's
+                        \ branches)
+
+ LDA BETA
+ STA stq5+1
+ EOR #%10000000
+ STA stq2+1
+ STA stq4+1
+ STA stq7+1
+ AND #%10000000
+ STA stq1+1
+ STA stq3+1
+ STA stq6+1
+ STA stq8+1
+ RTS
+
+.mlad8
+
+                        \ Port: MLSA's different signs: MU8 in line, as in
+                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
+                        \ copies, which stl_pat reaches within 256 bytes of
+                        \ MLSA)
+
+ LDA R
+ SEC
+ SBC P
+ TAX
+ BEQ mlaz8
+ LDA S
+ SBC T1
+ BPL mlab8
+.mlaa8
+ EOR T
+ CLC
+ JMP mlaj
+.mlaz8
+ LDA S
+ SBC T1
+ CMP #%10000001
+ BCS mlaa8
+.mlab8
+ LDA P
+ SEC
+ SBC R
+ TAX
+ LDA T1
+ EOR #%10000000
+ SBC S
+ EOR T
+ JMP mlaj
+
+.mlcd8
+
+                        \ Port: MLS2A's different signs: MU8 in line, as in
+                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
+                        \ copies, which stl_pat reaches within 256 bytes of
+                        \ MLSA)
+
+ LDA R
+ SEC
+ SBC P
+ TAX
+ BEQ mlcz8
+ LDA S
+ SBC T1
+ BPL mlcb8
+.mlca8
+ EOR T
+ CLC
+ JMP mlcj
+.mlcz8
+ LDA S
+ SBC T1
+ CMP #%10000001
+ BCS mlca8
+.mlcb8
+ LDA P
+ SEC
+ SBC R
+ TAX
+ LDA T1
+ EOR #%10000000
+ SBC S
+ EOR T
+ JMP mlcj
 
 \ ******************************************************************************
 \

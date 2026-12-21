@@ -1301,7 +1301,7 @@ def test_disc2(self, nframes, scenario='both'):
         for i, (x, y, s_) in enumerate(stars):
             m.wr('R_SX', x, i)
             m.wr('R_SY', y, i)
-            m.wr('R_SS', s_, i)
+            m.wr('R_SS', tr.star_ss(s_, x, y, self.clip), i)
         m.call('R_STARPLOT')
         pre = bytes(ref.b)
         for x, y, s_ in stars:

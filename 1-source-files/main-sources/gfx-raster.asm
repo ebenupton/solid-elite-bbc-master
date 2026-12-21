@@ -1335,9 +1335,6 @@ ASSERT LO(r_xw) = 0 AND HI(r_xw) = &80
   BRA snext
 .^R_STARPLOT
   STZ r_k
-  LDA R_CB
-  INC A
-  STA cb1+1
   LDA R_SN                \ star count (only ever 0 or 19, so <= 24)
   STA sl+1                \ (patched: the loop limit)
   STA nl+1                \ (and its copy at .nl)
@@ -1350,21 +1347,19 @@ ASSERT LO(r_xw) = 0 AND HI(r_xw) = &80
 .sl2
   LDA R_SS,X
   BEQ snext
+  BMI slowm               \ (bit 7: clip it, below)
 .some
   STX RZ_TA+1
   STA RZ_TA
   LDY R_SY,X
   LDA R_SX,X
-  TAX                     \ fast path: x .. x+1 inside the window, in one byte,
-  CPX R_CL                \ the row(s) inside
-  BCC slow
-  CPX R_CR
-  BCS slow
-  CPY R_CT                \ (two pixels split across bytes, x AND 3 = 3 with
-  BCC slow                \ size >= 2: caught by the mask being 0 at .two)
-.cb1
-  CPY #0                  \ (CB + 1)
-  BCS slow
+  TAX                     \ fast path: x .. x+1 in one byte (two pixels split
+                          \ across bytes, x AND 3 = 3 with size >= 2: caught by
+                          \ the mask being 0 at .two); the star is inside the
+                          \ window, as a record without bit 7 in R_SS is
+                          \ (STL1's, whose x is 9 .. 247 and y 1 .. 191, in
+                          \ every space frame's window, 2 .. 253 x 1 .. 191;
+                          \ but for a size 3 star's second row, tested below)
   LDA RZ_TA
   LSR A                   \ size 1..3: C = 0 for 2; else A = 0 for 1, 1 for 3
   BCC two2                \ (size 2)
@@ -1418,6 +1413,14 @@ ASSERT LO(r_xw) = 0 AND HI(r_xw) = &80
   LDA r_lm,X
   AND r_rm,X
   BRA msk
+.slowm                    \ a record to clip (H_STAR's, or a new particle of
+  AND #%01111111          \ STL1's outside the window: STC1k): the slow path,
+  STX RZ_TA+1             \ which clips, with its size
+  STA RZ_TA
+  LDY R_SY,X
+  LDA R_SX,X
+  TAX
+  JMP slow
 }
 
 \ one row of a star: row RZ_SA+1, pixel RZ_SA (and RZ_SA+1 if size >= 2).

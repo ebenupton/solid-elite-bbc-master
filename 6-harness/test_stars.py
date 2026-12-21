@@ -250,6 +250,17 @@ def main():
                 tuple('%02X' % v for v in ra), tuple('%02X' % v for v in rb)))
         for nm, a0, b0, ln in arrays:
             va, vb = A.mem[a0:a0 + ln], B.mem[b0:b0 + ln]
+            if nm == 'R_SS' and 'STC1k' in sb:
+                # a build whose STL1 sets bit 7 of R_SS (clip it) for a new
+                # particle outside the window's x range 2..253: that exactly,
+                # and the sizes as the reference's
+                sx = B.mem[sb['R_SX']:sb['R_SX'] + ln]
+                for k in range(1, ln):           # (the particles 1..NOST: 0 is none)
+                    if vb[k] & 0x80 and not (sx[k] < 2 or sx[k] >= 253):
+                        bad.append('R_SS bit 7 at %d with R_SX %d inside 2..252' % (k, sx[k]))
+                    if vb[k] & 0x7f and not vb[k] & 0x80 and not (2 <= sx[k] < 253):
+                        bad.append('R_SS without bit 7 at %d with R_SX %d outside 2..252' % (k, sx[k]))
+                vb = type(va)(v if k == 0 else v & 0x7f for k, v in enumerate(vb))
             if va != vb:
                 d = [k for k in range(ln) if va[k] != vb[k]]
                 bad.append('%s differs at %s: ref %s, build %s' % (nm, d[:8], [va[k] for k in d[:8]], [vb[k] for k in d[:8]]))

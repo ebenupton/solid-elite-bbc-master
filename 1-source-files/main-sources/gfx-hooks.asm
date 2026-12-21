@@ -105,11 +105,11 @@
  BIT #hst9-hstp-2       \ outside it; was LDA QQ11 : ORA GFORCE : BNE hst9)
  TXA
  STA R_SX,Y
- LDA #2
- LDX ZZ
+ LDA #&82               \ (bit 7: R_STARPLOT clips it, as the side views' and
+ LDX ZZ                 \ the other passes' stars can be outside the window)
  CPX #80
  BCS P%+4
- LDA #3
+ LDA #&83
  STA R_SS,Y
  RTS
 .hst9
