@@ -5228,6 +5228,123 @@ ENDMACRO
 
 \ ******************************************************************************
 \
+\       Name: shpcol
+\       Type: Variable
+\   Category: Drawing ships
+\    Summary: Ship colours
+\
+\ ******************************************************************************
+
+.shpcol
+
+ EQUB 0
+
+ EQUB YELLOW            \ Missile
+ EQUB CYAN              \ Coriolis space station
+ EQUB CYAN              \ Escape pod
+ EQUB CYAN              \ Alloy plate
+ EQUB CYAN              \ Cargo canister
+ EQUB RED               \ Boulder
+ EQUB RED               \ Asteroid
+ EQUB RED               \ Splinter
+ EQUB CYAN              \ Shuttle
+ EQUB CYAN              \ Transporter
+ EQUB CYAN              \ Cobra Mk III
+ EQUB CYAN              \ Python
+ EQUB CYAN              \ Boa
+ EQUB CYAN              \ Anaconda
+ EQUB RED               \ Rock hermit (asteroid)
+ EQUB CYAN              \ Viper
+ EQUB CYAN              \ Sidewinder
+ EQUB CYAN              \ Mamba
+ EQUB CYAN              \ Krait
+ EQUB CYAN              \ Adder
+ EQUB CYAN              \ Gecko
+ EQUB CYAN              \ Cobra Mk I
+ EQUB CYAN              \ Worm
+ EQUB CYAN              \ Cobra Mk III (pirate)
+ EQUB CYAN              \ Asp Mk II
+ EQUB CYAN              \ Python (pirate)
+ EQUB CYAN              \ Fer-de-lance
+ EQUB %11001001         \ Moray (colour 3, 2, 0, 1 = cyan/red/black/yellow)
+ EQUB WHITE             \ Thargoid
+ EQUB WHITE             \ Thargon
+ EQUB CYAN              \ Constrictor
+ EQUB CYAN              \ Cougar
+
+ EQUB CYAN              \ This byte appears to be unused
+
+\ ******************************************************************************
+\
+\       Name: scacol
+\       Type: Variable
+\   Category: Drawing ships
+\    Summary: Ship colours on the scanner
+\  Deep dive: The elusive Cougar
+\
+\ ******************************************************************************
+
+.scacol
+
+ EQUB 0                 \ This byte appears to be unused
+
+ EQUB YELLOW2           \ Missile
+ EQUB GREEN2            \ Coriolis space station
+ EQUB BLUE2             \ Escape pod
+ EQUB BLUE2             \ Alloy plate
+ EQUB BLUE2             \ Cargo canister
+ EQUB RED2              \ Boulder
+ EQUB RED2              \ Asteroid
+ EQUB RED2              \ Splinter
+ EQUB CYAN2             \ Shuttle
+ EQUB CYAN2             \ Transporter
+ EQUB CYAN2             \ Cobra Mk III
+ EQUB MAG2              \ Python
+ EQUB MAG2              \ Boa
+ EQUB MAG2              \ Anaconda
+ EQUB RED2              \ Rock hermit (asteroid)
+ EQUB CYAN2             \ Viper
+ EQUB CYAN2             \ Sidewinder
+ EQUB CYAN2             \ Mamba
+ EQUB CYAN2             \ Krait
+ EQUB CYAN2             \ Adder
+ EQUB CYAN2             \ Gecko
+ EQUB CYAN2             \ Cobra Mk I
+ EQUB BLUE2             \ Worm
+ EQUB CYAN2             \ Cobra Mk III (pirate)
+ EQUB CYAN2             \ Asp Mk II
+ EQUB MAG2              \ Python (pirate)
+ EQUB CYAN2             \ Fer-de-lance
+ EQUB CYAN2             \ Moray
+ EQUB WHITE2            \ Thargoid
+ EQUB CYAN2             \ Thargon
+ EQUB CYAN2             \ Constrictor
+ EQUB 0                 \ Cougar
+
+ EQUB CYAN2             \ These bytes appear to be unused
+ EQUD 0
+
+\ ******************************************************************************
+\
+\       Name: UNIV
+\       Type: Variable
+\   Category: Universe
+\    Summary: Table of pointers to the local universe's ship data blocks
+\  Deep dive: The local bubble of universe
+\             Ship data blocks
+\
+\ ******************************************************************************
+
+.UNIV
+
+ FOR I%, 0, NOSH
+
+  EQUW K% + I% * NI%    \ Address of block no. I%, of size NI%, in workspace K%
+
+ NEXT
+
+\ ******************************************************************************
+\
 \       Name: SQRTT
 \       Type: Variable
 \   Category: Maths (Arithmetic)
