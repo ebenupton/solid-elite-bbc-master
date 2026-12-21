@@ -751,10 +751,18 @@ ASSERT XX0 = XX16 + 18
  JSR f_disc2            \ the other disc, if both are on screen (incremental)
 .ff_lin                 \ (F_HANGAR points this call at f_hback for its frame)
  JSR f_lines            \ planet meridians, craters, enemy lasers
- JSR f_ships            \ filled ships, far to near
- JSR T_KCOMMIT          \ (K mode: the kept rows still pending blacked)
- JSR f_dots             \ particles, distant ships
- JSR f_lasers           \ our laser beams and the sights
+ LDA F_NSHIP            \ filled ships, far to near (none in most frames:
+ BEQ P%+5               \ the call skipped, as each of these three; what
+ JSR f_ships            \ they would leave in fz_i and X is not read)
+ BIT KMODE              \ (K mode: the kept rows still pending blacked)
+ BPL P%+5
+ JSR T_KCOMMIT
+ LDA F_NDOT             \ particles, distant ships
+ BEQ P%+5
+ JSR f_dots
+ LDA GLASV              \ our laser beams
+ BEQ P%+5
+ JSR f_lasers
  JSR f_flt              \ the lens flare (gfx-flare6.asm), then the text on top
  JSR f_sight2           \ and the sights
 .ff_stars               \ (the count is 0 inside the station: F_SHIP)
