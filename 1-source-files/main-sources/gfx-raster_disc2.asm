@@ -74,6 +74,10 @@ d_t  = r_ov + 19
 .R_DISC2
 {
   LDX R_PRBUF
+  CPX r_sbd2              \ the operands patched for this buffer? (r_sbd2p, below)
+  BEQ p0
+  JSR r_sbd2p
+.p0
   STZ d_fl                \ the colour changed (and so the disc) since this
   LDA R_COLE              \ buffer's last frame?
   CMP R_S2C,X
@@ -527,3 +531,49 @@ d_t  = r_ov + 19
 \ R_SETBUF's high bytes for the spans' operands (r_s2l, r_s2r), by buffer
 .r_sbh_s2l EQUB HI(R_S2L0), HI(R_S2L1)
 .r_sbh_s2r EQUB HI(R_S2R0), HI(R_S2R1)
+
+\ The operands that only R_DISCROWS' plain rows (r_dla, r_dlb) and R_DISC2
+\ read are patched when those first run for a buffer (X = R_PRBUF), not by
+\ every R_SETBUF: r_sbpl and r_sbd2, the buffer each group is patched for
+\ (&FF: none), as r_dbm does for the boundary arrays (r_sbbdb)
+.r_sbplp
+  STX r_sbpl
+  LDA r_sbh_dl,X
+  STA r_pt25+2
+  LDA r_sbh_sl,X
+  STA r_pt26+2
+  STA r_pt45+2
+  STA r_pt54+2
+  LDA r_sbh_sr,X
+  STA r_pt27+2
+  STA r_pt55+2
+  RTS
+.r_sbd2p
+  STX r_sbd2
+  LDA r_sbh_sl,X
+  STA r_pt506+2
+  STA r_pt508+2
+  STA r_pt510+2
+  STA r_pt513+2
+  LDA r_sbh_sr,X
+  STA r_pt507+2
+  STA r_pt509+2
+  STA r_pt511+2
+  STA r_pt514+2
+  LDA r_sbh_s2l,X
+  STA r_pt500+2
+  STA r_pt501+2
+  STA r_pt502+2
+  STA r_pt512+2
+  STA r_pt516+2
+  STA r_pt518+2
+  LDA r_sbh_s2r,X
+  STA r_pt503+2
+  STA r_pt504+2
+  STA r_pt505+2
+  STA r_pt515+2
+  STA r_pt517+2
+  STA r_pt519+2
+  RTS
+.r_sbpl EQUB &FF
+.r_sbd2 EQUB &FF

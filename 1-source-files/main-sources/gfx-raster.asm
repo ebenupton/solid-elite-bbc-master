@@ -355,7 +355,6 @@ r_s2r = R_S2R0
   STA r_pt06+2
   STA r_pt19+2
   STA r_pt23+2
-  STA r_pt25+2
   STA r_pt46+2
   STA r_pt48+2
   STA r_pt88+2
@@ -385,48 +384,21 @@ r_s2r = R_S2R0
   LDA r_sbh_sl,X          \ group r_sl
   STA r_pt17+2
   STA r_pt21+2
-  STA r_pt26+2
-  STA r_pt45+2
   STA r_pt50+2
   STA r_pt53+2
-  STA r_pt54+2
   STA r_pt89+2
   STA r_pt97+2
   STA r_pt132+2
   STA r_pt149+2
   STA r_pt157+2
-  STA r_pt506+2           \ (R_DISC2's: gfx-raster_disc2.asm)
-  STA r_pt508+2
-  STA r_pt510+2
-  STA r_pt513+2
   LDA r_sbh_sr,X          \ group r_sr
   STA r_pt18+2
   STA r_pt22+2
-  STA r_pt27+2
   STA r_pt51+2
   STA r_pt52+2
-  STA r_pt55+2
   STA r_pt90+2
   STA r_pt130+2
   STA r_pt133+2
-  STA r_pt507+2
-  STA r_pt509+2
-  STA r_pt511+2
-  STA r_pt514+2
-  LDA r_sbh_s2l,X         \ group r_s2l: the second disc's spans (R_DISC2,
-  STA r_pt500+2           \ gfx-raster_disc2.asm)
-  STA r_pt501+2
-  STA r_pt502+2
-  STA r_pt512+2
-  STA r_pt516+2
-  STA r_pt518+2
-  LDA r_sbh_s2r,X         \ group r_s2r
-  STA r_pt503+2
-  STA r_pt504+2
-  STA r_pt505+2
-  STA r_pt515+2
-  STA r_pt517+2
-  STA r_pt519+2
   JMP r_sbpoly             \ (phase B's operands, in the polygon window)
 }
 \ ============================================================================

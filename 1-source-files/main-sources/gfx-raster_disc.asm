@@ -147,6 +147,10 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   ORA R_PRBMODE,X
   BNE r_dbm
 .plain
+  CPX r_sbpl              \ (X = R_PRBUF) r_dla's and r_dlb's operands
+  BEQ pl1                 \ patched for this buffer? (gfx-raster_disc2.asm)
+  JSR r_sbplp
+.pl1
   \ split lo..hi at the dirty rows: A-loop (no dirty) / B-loop
   LDA R_PRDYZ
   CMP R_PRDYA
