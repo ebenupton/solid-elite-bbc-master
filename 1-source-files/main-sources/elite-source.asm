@@ -11831,19 +11831,26 @@ ENDIF
 \
 \ ******************************************************************************
 
-.MALC
+.malc6
 
- TXA                    \ Set INF to the address of the slot's data block, as
- ASL A                  \ GINF does
- TAY
+ TXA                    \ Slots 6 and up: set INF to the address of the slot's
+ ASL A                  \ data block, as GINF does, and copy the block in
+ TAY                    \ MAL1's loop
  LDA UNIV,Y
  STA INF
  LDA UNIV+1,Y
  STA INF+1
 
- LDY malct,X            \ Set Y = NI% * X, the block's offset in K%, or
- BPL P%+5               \ &FF for slots 6 and up, which use the loop in MAL1
  JMP MAL1g
+
+.MALC
+
+ LDY malct,X            \ Set Y = NI% * X, the block's offset in K%, or
+ BMI malc6              \ &FF for slots 6 and up, which use the loop in MAL1
+
+ STY INF                \ Set INF to the address of the slot's data block, as
+ LDA #HI(K%)            \ GINF does (UNIV's entry for slots 0-5 is K% + Y, and
+ STA INF+1              \ LO(K%) = 0)
 
  FOR i, 0, NI% - 1
   LDA K%+i,Y            \ Copy byte i of the block into INWK
