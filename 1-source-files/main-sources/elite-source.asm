@@ -10799,11 +10799,22 @@ ENDIF
                         \ ship has docked or been scooped, so we draw the ship
                         \ on the scanner, which has the effect of removing it
 
+ LDA QQ11               \ Port: one test for the usual case, the front space
+ ORA VIEW               \ view (QQ11 = VIEW = 0), in which PLUT changes nothing
+ BEQ ma26f
+
  LDA QQ11               \ If this is not a space view, jump to MA15 to skip
  BNE MA15               \ missile and laser locking
 
  JSR PLUT               \ Call PLUT to update the geometric axes in INWK to
                         \ match the view (front, rear, left, right)
+
+.ma26f
+
+ LDA INWK+8             \ Port: HITCH's first test in line: if z_sign is
+ CLC                    \ non-zero, the ship is behind us and can't be in the
+ BNE MA8                \ crosshairs, and HITCH returns with A = z_sign and the
+                        \ C flag clear
 
  JSR HITCH              \ Call HITCH to see if this ship is in the crosshairs,
  BCC MA8                \ in which case the C flag will be set (so if there is
