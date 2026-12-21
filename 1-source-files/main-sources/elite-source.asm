@@ -14278,6 +14278,8 @@ ENDIF
  LDY #mlbk-MLSB-2
  JSR stl_pat
 
+ JSR stqpat             \ Port: patch -beta into STL1's y - beta * 256 (stld)
+
  LDY NOSTM              \ Set Y to the current number of stardust particles, so
                         \ we can use it as a counter through all the stardust
 
@@ -14931,39 +14933,61 @@ ENDIF
                         \
                         \ which is result 7 above
 
- LDA YY                 \ Set (S R) = YY(1 0) = y
- STA R                  \
- LDA YY+1               \ The call to MAD and the two store instructions are
-\JSR MAD                \ commented out in the original source
-\STA S
-\STX R
- STA S
-
- STZ P                  \ Set P = 0
-
- LDA BETA               \ Set A = -beta, so:
- EOR #%10000000         \
-                        \   (A P) = (-beta 0)
-                        \         = -beta * 256
-
-                        \ Calculate the following (Port: PIX1's addition in
-                        \ line, as PIX1 does it, P being 0):
+                        \ Calculate the following (Port: PIX1's addition, as
+                        \ PIX1 does it, in line, with -beta patched in by
+                        \ STARS1 for the pass: the sign-magnitude byte T1 =
+                        \ -beta and its sign T, P being 0, and (S R) = YY(1 0),
+                        \ so these temporaries are not written):
                         \
                         \   (YY+1 y_lo) = (A P) + (S R)
                         \               = -beta * 256 + y
                         \
                         \ i.e. y = y - beta * 256, which is result 8 above
 
- STA T1                 \ Store argument A in T1
-
- AND #%10000000         \ Extract the sign of A into T
- STA T
-
- EOR S                  \ If A and S have the same sign, add them at stpa
+ LDA YY+1               \ If A and S have the same sign, add them at stpa
+.stq1
+ EOR #0                 \ (patched: T)
  BPL stpa
 
- JSR MU8K               \ Different signs: (A X) = (A P) + (S R) via MU8K, as
- BRA stps               \ PIX1 does
+                        \ Different signs: MU8K with P = 0, R = YY, S = YY+1
+
+ LDX YY                 \ X = R - P = R, no borrow; if 0, check for
+ BEQ stqz               \ |S R| = |A P| at stqz
+
+ LDA YY+1               \ A = S - T1 - 0 = m EOR &80
+ SEC
+.stq2
+ SBC #0                 \ (patched: T1)
+ BPL stqb               \ If |S R| < |A P|, jump to stqb
+
+.stqa
+
+.stq3
+ EOR #0                 \ (patched: T) |S R| > |A P|: S's sign, C = 0
+ CLC
+ BRA stps
+
+.stqz
+
+ LDA YY+1               \ X = 0: |S R| > |A P| if and only if A >= &81
+ SEC
+.stq4
+ SBC #0                 \ (patched: T1)
+ CMP #%10000001
+ BCS stqa
+
+.stqb
+
+ LDA #0                 \ |S R| <= |A P|: X = P - R, A = |A| - |S| - borrow,
+ SEC                    \ with argument A's sign, and C = 1
+ SBC YY
+ TAX
+.stq5
+ LDA #0                 \ (patched: T1 EOR &80 = beta)
+ SBC YY+1
+.stq6
+ EOR #0                 \ (patched: T)
+ BRA stps
 
                         \ Port: rare paths of MLSB, here where the common paths
                         \ jump over them
@@ -15023,13 +15047,15 @@ ENDIF
 
 .stpa
 
- LDX R                  \ X = R + P = R (P = 0, no carry)
+ LDX YY                 \ X = R + P = R (P = 0, no carry)
 
- LDA S                  \ A = S + T1 + 0, with ADD's C and V
+ LDA YY+1               \ A = S + T1 + 0, with ADD's C and V
  CLC
- ADC T1
+.stq7
+ ADC #0                 \ (patched: T1)
 
- ORA T                  \ Give the result the sign of argument A
+.stq8
+ ORA #0                 \ (patched: T) Give the result the sign of argument A
 
 .stps
 
@@ -15174,6 +15200,93 @@ ENDIF
  BRA STC1               \ Jump up to STC1 to draw this new particle (A need not
                         \ be set to y_hi: PIXEL2 starts by loading X1 into A)
 
+.mlqr
+
+                        \ Port: MLU3 with |A| < q (rare), called from mlq9 and
+                        \ mlr9 with C = 0 and A = X = |A|: join MU11 past its
+                        \ set-up, with the registers and P it would have there
+                        \ (T = Q - 1 is not needed past that point, and is dead
+                        \ here: MLSA rewrites it before any read), and return
+                        \ from MU11
+
+ STY mu7+1              \ Keep Y, as MU11 does
+ STA P                  \ P = |A|, as MLU3 sets it
+
+ ADC Q                  \ Set X = |A| + q, with C set if it is 256 or more, as
+ TAX                    \ MU11 does with ADC T
+
+ BCS mlqh               \ If |A| + q >= 256, join MU11 at mu5
+
+ LDA Q                  \ Set A = q - |A| = |P - X| (C = 1 after, as q > |A|),
+ SEC                    \ as MU11 computes it before mu4, and join MU11 at mu4
+ SBC P
+ JMP mu4
+
+.mlqh
+
+ JMP mu5                \ Join MU11 at mu5 with C = 1, P = |A|, Q = q and
+                        \ X = |A| + q - 256, as MU11 arrives there
+
+ ASSERT QSH = QSL + 512 AND LO(QSL) = 0
+
+ ASSERT mla1 - MLSA = mlb1 - MLSB AND mla1 - MLSA = mlc1 - MLS2A
+ ASSERT mla2 - MLSA = mlb2 - MLSB AND mla2 - MLSA = mlc2 - MLS2A
+ ASSERT mla3 - MLSA = mlb3 - MLSB AND mla3 - MLSA = mlc3 - MLS2A
+ ASSERT mla4 - MLSA = mlb4 - MLSB AND mla4 - MLSA = mlc4 - MLS2A
+ ASSERT mla5 - MLSA = mlb5 - MLSB AND mla5 - MLSA = mlc5 - MLS2A
+ ASSERT MLSB - MLSA < 256 AND MLS2A > MLSA AND MLSB > MLS2A
+ ASSERT mlsk - MLSA - 2 < 128 AND mlsk2 - MLS2A - 2 < 128 AND mlbk - MLSB - 2 < 128   \ (stl_pat's BRAs)
+
+                        \ Port: FILLKL's variables (fkdet follows MVS5's rare
+                        \ paths below)
+
+.fkl
+
+ SKIP 13                \ The columns with a key pressed, in increasing order
+
+.fkn
+
+ EQUB 0                 \ The number of columns in fkl
+
+.fki
+
+ EQUB 0                 \ FILLKL: the index into fkl
+
+.fkrb
+
+ EQUB 0                 \ FILLKL: the row's first key number (16, 32, ... 112)
+
+
+\ ******************************************************************************
+\
+\       Name: STL1X
+\       Type: Subroutine
+\   Category: Stardust
+\    Summary: Port: STL1's out-of-line pieces, reached by JMP or JSR (a block
+\             of its own, so that the hot pass's flow can place it apart)
+\
+\ ******************************************************************************
+
+.stqpat
+
+                        \ Port: STARS1's patch of -beta into stld's addition:
+                        \ T1 = -beta (sign-magnitude), T its sign, and T1 EOR
+                        \ &80 = beta (here, out of the reach of STL1's
+                        \ branches)
+
+ LDA BETA
+ STA stq5+1
+ EOR #%10000000
+ STA stq2+1
+ STA stq4+1
+ STA stq7+1
+ AND #%10000000
+ STA stq1+1
+ STA stq3+1
+ STA stq6+1
+ STA stq8+1
+ RTS
+
 .mlad8
 
                         \ Port: MLSA's different signs: MU8 in line, as in
@@ -15243,63 +15356,6 @@ ENDIF
  SBC S
  EOR T
  JMP mlcj
-
-.mlqr
-
-                        \ Port: MLU3 with |A| < q (rare), called from mlq9 and
-                        \ mlr9 with C = 0 and A = X = |A|: join MU11 past its
-                        \ set-up, with the registers and P it would have there
-                        \ (T = Q - 1 is not needed past that point, and is dead
-                        \ here: MLSA rewrites it before any read), and return
-                        \ from MU11
-
- STY mu7+1              \ Keep Y, as MU11 does
- STA P                  \ P = |A|, as MLU3 sets it
-
- ADC Q                  \ Set X = |A| + q, with C set if it is 256 or more, as
- TAX                    \ MU11 does with ADC T
-
- BCS mlqh               \ If |A| + q >= 256, join MU11 at mu5
-
- LDA Q                  \ Set A = q - |A| = |P - X| (C = 1 after, as q > |A|),
- SEC                    \ as MU11 computes it before mu4, and join MU11 at mu4
- SBC P
- JMP mu4
-
-.mlqh
-
- JMP mu5                \ Join MU11 at mu5 with C = 1, P = |A|, Q = q and
-                        \ X = |A| + q - 256, as MU11 arrives there
-
- ASSERT QSH = QSL + 512 AND LO(QSL) = 0
-
- ASSERT mla1 - MLSA = mlb1 - MLSB AND mla1 - MLSA = mlc1 - MLS2A
- ASSERT mla2 - MLSA = mlb2 - MLSB AND mla2 - MLSA = mlc2 - MLS2A
- ASSERT mla3 - MLSA = mlb3 - MLSB AND mla3 - MLSA = mlc3 - MLS2A
- ASSERT mla4 - MLSA = mlb4 - MLSB AND mla4 - MLSA = mlc4 - MLS2A
- ASSERT mla5 - MLSA = mlb5 - MLSB AND mla5 - MLSA = mlc5 - MLS2A
- ASSERT MLSB - MLSA < 256 AND MLS2A > MLSA AND MLSB > MLS2A
- ASSERT mlsk - MLSA - 2 < 128 AND mlsk2 - MLS2A - 2 < 128 AND mlbk - MLSB - 2 < 128   \ (stl_pat's BRAs)
-
-                        \ Port: FILLKL's variables (fkdet follows MVS5's rare
-                        \ paths below)
-
-.fkl
-
- SKIP 13                \ The columns with a key pressed, in increasing order
-
-.fkn
-
- EQUB 0                 \ The number of columns in fkl
-
-.fki
-
- EQUB 0                 \ FILLKL: the index into fkl
-
-.fkrb
-
- EQUB 0                 \ FILLKL: the row's first key number (16, 32, ... 112)
-
 
 \ ******************************************************************************
 \
