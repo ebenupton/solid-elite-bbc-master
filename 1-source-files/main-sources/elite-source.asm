@@ -45,7 +45,7 @@
 \
 \ ******************************************************************************
 
- CODE% = &1F1E
+ CODE% = &1F46
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/memory-map.md; the glue area, elite-glue.asm,
@@ -49193,27 +49193,15 @@ ENDMACRO
                         \ view), jump to SIG2 to return from the subroutine (as
                         \ SIG2 contains an RTS)
 
- LDY #0                 \ Set Y to 0, to represent a pulse laser
+                        \ Port: SIGHT runs only after TT66 (QQ11 = 0) and never
+                        \ inside HFS1 (GFORCE = 0), so the renderer always draws
+                        \ the sights: what was H_SIGHT is here, and the
+                        \ original's choice of colour (the laser type, sightcol)
+                        \ and its two calls of TT15 are gone, with what TT15
+                        \ leaves set as it left it
 
- CMP #POW               \ If the laser power in A is equal to a pulse laser,
- BEQ SIG1               \ jump to SIG1 with Y = 0
-
- INY                    \ Increment Y to 1, to represent a beam laser
-
- CMP #POW+128           \ If the laser power in A is equal to a beam laser,
- BEQ SIG1               \ jump to SIG1 with Y = 1
-
- INY                    \ Increment Y to 2, to represent a military laser
-
- CMP #Armlas            \ If the laser power in A is equal to a military laser,
- BEQ SIG1               \ jump to SIG1 with Y = 2
-
- INY                    \ Increment Y to 3, to represent a mining laser
-
-.SIG1
-
- LDA sightcol,Y         \ Set the colour from the sightcol table
- STA COL
+ STA GSIGHT             \ The frame draws the sights while GSIGHT (the laser
+                        \ power) is non-zero (TT66's G_DIRECT clears it)
 
  LDA #128               \ Set QQ19 to the x-coordinate of the centre of the
  STA QQ19               \ screen
@@ -49222,46 +49210,19 @@ ENDMACRO
  STA QQ19+1             \ screen, minus 24 (because TT15 will add 24 to the
                         \ coordinate when it draws the crosshairs)
 
- LDA #20                \ Set QQ19+2 to size 20 for the crosshairs size
- STA QQ19+2
-
- JSR H_SIGHT            \ Port: in record mode the renderer draws the sights
-                        \ (gfx-hooks.asm)
-
- JSR TT15               \ Call TT15 to draw crosshairs of size 20 just to the
-                        \ left of the middle of the screen
-
- LDA #10                \ Set QQ19+2 to size 10 for the crosshairs size
- STA QQ19+2
-
- JMP TT15               \ Call TT15 to draw crosshairs of size 10 at the same
-                        \ location, which will remove the centre part from the
-                        \ laser crosshairs, leaving a gap in the middle, and
-                        \ return from the subroutine using a tail call
+ LDA #10                \ Set QQ19+2 = 10 and QQ19+5 = GCYT, as the second TT15
+ STA QQ19+2             \ left them, and Y = 1, C clear, as it returned (its
+ LDA #GCYT              \ last LOIN keeps HLOIN3's Y; LOINQ ends with C clear)
+ STA QQ19+5
+ LDY #1
+ CLC
 
 .SIG2
 
- RTS                    \ Return from the subroutine (no laser on this view)
+ RTS                    \ Return from the subroutine
 
-\ ******************************************************************************
-\
-\       Name: sightcol
-\       Type: Variable
-\   Category: Drawing lines
-\    Summary: Colours for the crosshair sights on the different laser types
-\             (Port: the unused beamcol table that followed it is gone)
-\
-\ ******************************************************************************
-
-.sightcol
-
- EQUB YELLOW            \ Pulse lasers have yellow sights
-
- EQUB CYAN              \ Beam lasers have cyan sights
-
- EQUB CYAN              \ Military lasers have cyan sights
-
- EQUB YELLOW            \ Mining lasers have yellow sights
+                        \ Port: sightcol, the sights' colours by laser type,
+                        \ is gone (only SIGHT read it)
 
 \ ******************************************************************************
 \
