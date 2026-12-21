@@ -14172,11 +14172,11 @@ ENDIF
 
 .STARS1
 
- JSR pxpat              \ Port: patch the record-mode tests for this pass
-
- LDA hstp               \ Port: and STL1's two in-line ones (PIX1's and
- STA stle               \ PIXEL2's, below) in the same way as H_STAR's: BIT #imm
- STA stlm               \ in record mode, BRA outside it
+                        \ Port: STARS1 runs only in record mode (it is called
+                        \ from the main loop's part 6 with QQ11 = 0, and GFORCE
+                        \ is non-zero only inside HFS1), so STL1 has no
+                        \ record-mode tests to patch (pxpat, and its in-line
+                        \ copies of them), and no calls of PIXEL2
 
  LDA DELTA              \ Port: patch DELTA + 1, the tag of the divide cache's
  INC A                  \ entries for this speed, into STL1's CMP at stlk
@@ -14334,9 +14334,11 @@ ENDIF
                         \ starting with the low bytes
 
  LDA SZ,Y               \ And then we do the high bytes
- STA ZZ                 \
- SBC DELT4+1            \ We also set ZZ to the original value of z_hi, which we
- STA SZ,Y               \ use below to remove the existing particle
+ SBC DELT4+1            \
+ STA SZ,Y               \ (Port: the original also set ZZ to the original value
+                        \ of z_hi, to remove the existing particle, which
+                        \ record mode does not: ZZ is set again below, at stle1
+                        \ or in KILL1, for every particle)
                         \
                         \ So now we have result 2 above:
                         \
@@ -14888,16 +14890,8 @@ ENDIF
  JSR MU8K               \ Different signs: (A X) = (A P) + (S R) via MU8K, as
  BRA stps               \ PIX1 does
 
-                        \ Port: rare paths of MLSB and PIX1, here where the
-                        \ common paths jump over them
-
-.stle9
-
- JSR PIXEL2             \ Outside record mode, PIX1 then draws a particle at
- BRA stle1              \ (X1, Y1) with distance ZZ, which removes the old
-                        \ stardust particle, as we set X1, Y1 and ZZ to the
-                        \ original values for this particle above (in record
-                        \ mode the renderer has no need of it)
+                        \ Port: rare paths of MLSB, here where the common paths
+                        \ jump over them
 
 .mlbz
 
@@ -14969,10 +14963,6 @@ ENDIF
  TXA                    \ Set SYL+Y to X, the low byte of the result
  STA SYL,Y
 
-.stle                   \ Port: patched by STARS1 as H_STAR's test: BIT #imm
- BIT #LO(stle9-stle-2)  \ in record mode, BRA stle9 outside it (where PIX1
-                        \ falls into PIXEL2)
-
 .stle1
 
                         \ We now have our newly moved stardust particle at
@@ -15012,11 +15002,7 @@ ENDIF
                         \ body in line (the particle's screen position into
                         \ the renderer's R_SX, R_SY and R_SS, as H_STAR, or
                         \ R_SS = 0 off screen, as H_STAROFF), leaving the
-                        \ registers and flags as they leave them; outside
-                        \ record mode, a call to PIXEL2 at stlm9
-
-.stlm                   \ Port: patched by STARS1 as H_STAR's test: BIT #imm
- BIT #stlm9-stlm-2      \ in record mode, BRA stlm9 outside it
+                        \ registers and flags as they leave them
 
  LDA X1                 \ Fetch the x-coordinate offset into A
 
@@ -15050,11 +15036,6 @@ ENDIF
 
  LDA #0                 \ Off screen: R_SS = 0, as H_STAROFF in record mode,
  STA R_SS,Y             \ with C set
- BRA stmn
-
-.stlm9
-
- JSR PIXEL2             \ Outside record mode, draw it with PIXEL2
  BRA stmn
 
 .stm3
@@ -15153,7 +15134,6 @@ ENDIF
  ASSERT mla4 - MLSA = mlb4 - MLSB AND mla4 - MLSA = mlc4 - MLS2A
  ASSERT mla5 - MLSA = mlb5 - MLSB AND mla5 - MLSA = mlc5 - MLS2A
  ASSERT MLSB - MLSA < 256 AND MLS2A > MLSA AND MLSB > MLS2A
- ASSERT stle + 2 - stle9 <= 128 AND stlm9 - stlm - 2 < 128   \ (the BRAs that STARS1 patches in)
  ASSERT mlsk - MLSA - 2 < 128 AND mlsk2 - MLS2A - 2 < 128 AND mlbk - MLSB - 2 < 128   \ (stl_pat's BRAs)
 
                         \ Port: FILLKL's variables (fkdet follows MVS5's rare
