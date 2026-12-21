@@ -212,6 +212,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA r_pt155+2
   STA r_pt156+2
   STA r_pt158+2
+  STA r_pt159+2
   LDA r_sbh_bdx0,X          \ group r_bdx0
   STA r_pt93+2
   STA r_pt100+2
@@ -305,6 +306,15 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
 {
   STA end+1
   STX st+1
+  TAY                     \ row A (the end) as a sentinel: its R_NDN made to
+  LDA R_NDN,Y             \ differ from its r_bdn, so that it goes to ch, which
+  STA sv+1                \ alone tests for the end (put back at out; row 192 is
+.^r_pt159 LDA r_bdn,Y     \ R_PXL's first, the polygon scratch)
+  EOR #&FF
+  STA R_NDN,Y
+  BRA lp
+.nx
+  INX
 .lp
   LDA R_NDISCL,X
 .^r_pt89 CMP r_sl,X
@@ -320,12 +330,12 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
 .sm
 .^r_pt88 LDA r_dl,X       \ unchanged: dirty? then repaint only the dirty part
   INC A
-  BNE smd
-.nx
-  INX
-.end
-  CPX #0
-  BNE lp
+  BEQ nx
+  JMP r_smx               \ (r_smx: in page &8E's spare bytes)
+.out
+.sv
+  LDA #0                  \ (the sentinel row's R_NDN back)
+  STA R_NDN,X
   DEX                     \ rows st .. end-1 may have WL/WR (r_dq leaves
   CPX R_PRWB                \ R_PRWT/R_PRWB to this)
   BCC e1
@@ -338,11 +348,11 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STX R_PRWT
 .e2
   RTS
-.smd
-  JMP r_smx               \ (r_smx: in page &8E's spare bytes)
-  EQUB 0, 0
-.ch                       \ (here, in the loop's page: the BNE ch's and
-.^r_pt409 LDA r_dl,X      \ BRA nx below take no page-crossing cycle)
+.ch
+.end
+  CPX #0                  \ (the end: the sentinel row)
+  BEQ out
+.^r_pt409 LDA r_dl,X
   INC A
   BNE gd                  \ dirty
   JSR r_dpe
@@ -352,25 +362,25 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   TAY                     \ are never stored: r_bstore)
   LDA R_NDX0,X
 .^r_pt93 CMP r_bdx0,X
-  BNE chb
+  BNE chq
   CPY #4
   BCC sm
   LDA R_NDX1,X
 .^r_pt94 CMP r_bdx1,X
-  BNE chb
+  BNE chq
   CPY #6
   BCC sm
   LDA R_NDX2,X
 .^r_pt95 CMP r_bdx2,X
   BEQ sm
-.chb
+.chq
 .^r_pt408 LDA r_dl,X
   INC A
   BNE gd                  \ dirty
   JMP r_dq
 .^r_dmbx
   LDX RZ_Y
-  BRA nx
+  JMP nx                  \ (out of BRA range: JMP is 3 cycles too)
 .gd
 .^r_dmgd
   TXA
@@ -383,7 +393,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STZ r_dsub
   JSR r_dp1               \ no disc, old or new: black the dirty extent
   LDX RZ_Y
-  BRA nx
+  JMP nx                  \ (out of BRA range: JMP is 3 cycles too)
 .gg
   JSR r_drg
   LDX RZ_Y
