@@ -8301,12 +8301,14 @@ ENDIF
 \ a caller can see them, as those did (see each routine). Only the bytes of
 \ a bar that change are drawn.
 \
-\ DIALS: update the dashboard indicators, every iteration, as Master's DIALS.
-\ The game's temporaries are left as that DIALS left them: K and K+1 (its
-\ mode 2 colour bytes), T1 (its thresholds), XX15 (the energy banks at 16 per
-\ bank), and P, R, S, T, U (the roll and pitch values are still calculated
-\ with ADDK, as Master's). The MODE 1 dashboard's own values (colour
-\ numbers dK/dK1, thresholds dT, the finer bar lengths) are its own.
+\ DIALS: update the dashboard indicators, every iteration, as Master's DIALS,
+\ drawing only the indicators whose values have changed. The temporaries that
+\ Master's DIALS left (K and K+1, its mode 2 colour bytes; T1, its
+\ thresholds; XX15, the energy banks at 16 per bank; and P, Q, R, S, T, U from
+\ the roll and pitch values that ADDK calculated) are not made: the game
+\ writes each of them before reading it again. The MODE 1 dashboard's own
+\ values (colour numbers dK/dK1, thresholds dT, the finer bar lengths) are
+\ its own.
 \
 \ The dashboard's variables (DASHV) are in WP, after the original's.
 \
@@ -8336,44 +8338,63 @@ DCN_MARK = 6            \ roll / pitch marker
  TSB VIA+&34            \ (and not Master's store to HAZEL &DDEB: HAZEL is the
                         \ renderer's)
 
- LDA #&A0               \ SC(1 0) = &71A0: the speed indicator (right panel,
- STA SC                 \ row 0, byte 52)
- LDA #&71
- STA SC+1
+                        \ Port: each indicator is drawn only when what it shows
+                        \ has changed: its source (dsc, the value DIL or DIL2
+                        \ was last given, or the marker's ALP1 and ALP2, BET1
+                        \ and BETA) or, for the bars with a danger colour, the
+                        \ flashing state (MCNT AND 8 AND FLH, as PZW tests
+                        \ it). Unchanged, DIL would draw nothing. Master's
+                        \ temporaries (K, K+1, T1, XX15 and ADDK's P, Q, R, S,
+                        \ T and U) are no longer left as its DIALS left them:
+                        \ COMPAS, TT17 and the main loop write each of them
+                        \ before reading it (the CPC port's census), and Q is
+                        \ set where the altitude reads it (part 15). SC is
+                        \ set for each indicator drawn (COMPAS sets it too)
 
- JSR PZW2               \ high values: danger colour, low values: safe (2)
- STX K+1
- STA K
- STY dK
- LDA #DCN_SAFE2
- STA dK1
+ LDA MCNT               \ dforce = non-zero if the flashing state has changed
+ AND #%00001000         \ since the last call (then every bar with a danger
+ AND FLH                \ colour is given to DIL)
+ TAX
+ EOR dflh
+ STX dflh
+ STA dforce
 
- LDA #14                \ (T1 as Master)
- STA T1
- LDA #28                \ speed: 0-40, one pixel per unit, danger from 28
+ LDA #&A0               \ the right panel's bars at byte 52 of their rows
+ STA SC
+
+ LDA DELTA              \ speed: 0-40, one pixel per unit, danger from 28
+ CMP dsc
+ BNE P%+7
+ LDY dforce
+ BEQ dsp9
+ STA dsc
+ JSR dsetb              \ high values: danger colour, low values: safe (2)
+ LDA #28
  STA dT
+ LDA #&71               \ SC(1 0) = &71A0: the speed indicator (right panel,
+ STA SC+1               \ row 0, byte 52)
  LDA DELTA
  LDX #8                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
-
- STZ R                  \ Roll and pitch, calculated as Master (ADDK), for
- STZ P                  \ the side effects on P, R, S, T, T1, U
- LDA #8
- STA S
- LDA ALP1
- LSR A
- LSR A
- ORA ALP2
- EOR #%10000000
- JSR ADDK
+.dsp9
 
                         \ The roll marker: at 15 -/+ ALP1 / 2 (0..30), on the
-                        \ side Master's ADD put it
+                        \ side Master's ADD put it (Port: Master's roll value,
+                        \ by ADDK, is no longer made)
 
  LDA ALP1
+ CMP dsc+1
+ BNE drl0
+ LDA ALP2
+ CMP dsc+2
+ BEQ drl9
+.drl0
+ LDA ALP1
+ STA dsc+1
  LSR A
  STA dtv
  LDA ALP2
+ STA dsc+2
  BMI drl1               \ (ALP2 positive gives the smaller value)
  LDA #15
  SEC
@@ -8384,18 +8405,26 @@ DCN_MARK = 6            \ roll / pitch marker
  CLC
  ADC dtv
 .drl2
- JSR DIL2               \ (returns C set, as Master's DIL2)
-
- LDA BETA               \ The pitch, as Master
- LDX BET1
- BEQ P%+4
- SBC #1
- JSR ADDK
+ LDX #&73               \ SC(1 0) = &73A0 (row 1)
+ STX SC+1
+ JSR DIL2
+.drl9
 
                         \ The pitch marker: at 15 +/- (2 * BET1 - 1), with
-                        \ BETA's sign (sign-magnitude), 15 when BET1 = 0
+                        \ BETA's sign (sign-magnitude), 15 when BET1 = 0 (Port:
+                        \ Master's pitch value, by ADDK, is no longer made)
 
  LDA BET1
+ CMP dsc+3
+ BNE dpt0
+ LDA BETA
+ CMP dsc+4
+ BEQ dpt9
+.dpt0
+ LDA BETA
+ STA dsc+4
+ LDA BET1
+ STA dsc+3
  BEQ dpt1
  ASL A
  SEC
@@ -8413,54 +8442,31 @@ DCN_MARK = 6            \ roll / pitch marker
  SEC
  SBC dtv
 .dpt3
+ LDX #&75               \ SC(1 0) = &75A0 (row 2)
+ STX SC+1
  JSR DIL2
+.dpt9
 
-                        \ The four energy banks, first as Master (XX15, 16 per
-                        \ bank, from ENERGY / 4), then for the bars (dbank, 32
-                        \ per bank, from ENERGY / 2), each filling from the
-                        \ bottom bank up
+                        \ The four energy banks for the bars (dbank, 32 per
+                        \ bank, from ENERGY / 2), each filling from the bottom
+                        \ bank up (Port: Master's own, in XX15, are no longer
+                        \ made)
 
- JSR PZW                \ high values: safe colour, low values: danger
- STX K
- STA K+1
- STY dK1
- LDY #0
- LDA #DCN_SAFE
- STA dK
+ LDA ENERGY
+ LSR A
+ CMP dsc+5
+ BNE P%+7
+ LDY dforce
+ BEQ dll9z
+ STA dsc+5
+ STA dtv
  LDX #3
- STX T1
- LDA #6                 \ danger below 6 pixels (Master's 3 of 16)
- STA dT
-
 .dll23
- STY XX15,X
  STZ dbank,X
  DEX
  BPL dll23
  LDX #3
- LDA ENERGY
- LSR A
- LSR A
- STA Q
-.dll24
- SEC
- SBC #16
- BCC dll26
- STA Q
- LDA #16
- STA XX15,X
- LDA Q
- DEX
- BPL dll24
- BMI dll27
-.dll26
- LDA Q
- STA XX15,X
-.dll27
- LDX #3
- LDA ENERGY
- LSR A
- STA dtv
+ LDA dtv
 .dll28
  SEC
  SBC #32
@@ -8476,6 +8482,9 @@ DCN_MARK = 6            \ roll / pitch marker
  LDA dtv
  STA dbank,X
 .dll9a
+ JSR dseta              \ high values: safe colour, low values: danger
+ LDA #&77               \ SC(1 0) = &77A0 (row 3)
+ STA SC+1
  LDY #0
 .dll9
  TYA                    \ X = 11 + Y, the energy banks' cache indexes (DILI
@@ -8489,79 +8498,149 @@ DCN_MARK = 6            \ roll / pitch marker
  INY
  CPY #4
  BNE dll9
+.dll9z
 
- LDA #&70               \ SC(1 0) = &7020: forward shield (left panel, row 0,
- STA SC+1               \ byte 4)
- LDA #&20
+ LDA #&20               \ the left panel's bars at byte 4 of their rows
  STA SC
 
  LDA FSH                \ shields: 0-255 -> 0-31 (danger below 6, as above)
  LSR A
  LSR A
  LSR A
+ CMP dsc+6
+ BNE P%+7
+ LDY dforce
+ BEQ dfs9
+ STA dsc+6
+ JSR dseta
+ LDA #&70               \ SC(1 0) = &7020: forward shield (left panel, row 0,
+ STA SC+1               \ byte 4)
+ LDA dsc+6
  LDX #0                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.dfs9
  LDA ASH
  LSR A
  LSR A
  LSR A
+ CMP dsc+7
+ BNE P%+7
+ LDY dforce
+ BEQ das9
+ STA dsc+7
+ JSR dseta
+ LDA #&72               \ (row 1)
+ STA SC+1
+ LDA dsc+7
  LDX #1                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.das9
 
- LDA #YELLOW2           \ fuel: 0-70 -> 0-35 (clipped at 32)
- STA K
- STA K+1
+ LDA QQ14               \ fuel: 0-70 -> 0-35 (clipped at 32), one colour
+ LSR A
+ CMP dsc+8
+ BEQ dfu9
+ STA dsc+8
  LDA #DCN_FUEL
  STA dK
  STA dK1
- LDA QQ14
- LSR A
+ LDA #&74               \ (row 2)
+ STA SC+1
+ LDA dsc+8
  LDX #2                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.dfu9
 
- JSR PZW2               \ temperatures: high values danger, low safe (2)
- STX K+1
- STA K
- STY dK
- LDA #DCN_SAFE2
- STA dK1
- LDX #11
- STX T1
- LDA #22                \ danger from 22 pixels (Master's 11 of 16)
+ LDA CABTMP             \ temperatures: high values danger, low safe (2),
+ LSR A                  \ danger from 22 pixels (Master's 11 of 16)
+ LSR A
+ LSR A
+ CMP dsc+9
+ BNE P%+7
+ LDY dforce
+ BEQ dct9
+ STA dsc+9
+ JSR dsetb
+ LDA #22
  STA dT
- LDA CABTMP
- LSR A
- LSR A
- LSR A
+ LDA #&76               \ (row 3)
+ STA SC+1
+ LDA dsc+9
  LDX #3                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.dct9
  LDA GNTMP
  LSR A
  LSR A
  LSR A
+ CMP dsc+10
+ BNE P%+7
+ LDY dforce
+ BEQ dgt9
+ STA dsc+10
+ JSR dsetb
+ LDA #22
+ STA dT
+ LDA #&78               \ (row 4)
+ STA SC+1
+ LDA dsc+10
  LDX #4                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.dgt9
 
- LDA #240               \ altitude: 0-255 -> 0-31, one colour
- STA T1
- STA dT
- LDA #YELLOW2
- STA K
- STA K+1
+ LDA ALTIT              \ altitude: 0-255 -> 0-31, one colour
+ LSR A
+ LSR A
+ LSR A
+ CMP dsc+11
+ BEQ dal9
+ STA dsc+11
  LDA #DCN_ALT
  STA dK
  STA dK1
- LDA ALTIT
- LSR A
- LSR A
- LSR A
+ LDA #&7A               \ (row 5)
+ STA SC+1
+ LDA dsc+11
  LDX #5                 \ X = this bar's cache index (DILI of SC here)
  JSR DIL
+.dal9
 
  LDA #4                 \ Main RAM back at &3000-&7FFF
  TRB VIA+&34
 
  JMP COMPAS             \ and the compass, returning from there
+
+                        \ Port: the bars' colours, for a bar about to be drawn:
+                        \ dseta (energy banks, shields) high values safe, low
+                        \ values danger below 6 pixels; dsetb (speed,
+                        \ temperatures) high values danger (the caller sets
+                        \ dT), low values safe (2)
+
+.dseta
+ JSR PZW
+ STY dK1
+ LDA #DCN_SAFE
+ STA dK
+ LDA #6
+ STA dT
+ RTS
+
+.dsetb
+ JSR PZW2
+ STY dK
+ LDA #DCN_SAFE2
+ STA dK1
+ RTS
+
+.dsc                    \ Port: the value each indicator was last drawn from:
+ FOR I%, 0, 11          \ the speed, the roll marker (ALP1, ALP2), the pitch
+  EQUB &FF              \ marker (BET1, BETA), the energy banks, the shields,
+ NEXT                   \ fuel, the temperatures and the altitude (&FF, which
+                        \ none of them can be, so the first call draws them
+                        \ all, as DILQ and DILC's &FF do)
+
+.dflh EQUB &FF          \ Port: MCNT AND 8 AND FLH at the last call (&FF: none)
+.dforce EQUB 0          \ Port: non-zero if it has changed since
 
 \ ******************************************************************************
 \
@@ -8913,37 +8992,9 @@ DCN_MARK = 6            \ roll / pitch marker
 \
 \ ******************************************************************************
 
-.ADDK
-
- STA T1                 \ Store argument A in T1
-
- AND #%10000000         \ Extract the sign (bit 7) of A and store it in T
- STA T
-
- EOR S                  \ EOR bit 7 of A with S. If they have different bit 7s
- BMI MU8K               \ (i.e. they have different signs) then bit 7 in the
-                        \ EOR result will be 1, which means the EOR result is
-                        \ negative. So the AND, EOR and BMI together mean that
-                        \ we jump to MU8K if A and S have different signs
-
- CLC                    \ Add the least significant bytes together into X:
- LDA R                  \
- ADC P                  \   X = P + R
- TAX
-
- LDA S                  \ Add the most significant bytes together into A. We
- ADC T1                 \ stored the original argument A in T1 earlier, so we
-                        \ can do this with:
-                        \
-                        \   A = A  + S + C
-                        \     = T1 + S + C
-
- ORA T                  \ If argument A was negative (and therefore S was also
-                        \ negative) then make sure result A is negative by
-                        \ OR'ing the result with the sign bit from argument A
-                        \ (which we stored in T)
-
- RTS                    \ Return from the subroutine
+                        \ Port: ADDK itself is gone (DIALS no longer works out
+                        \ Master's roll and pitch values); its tail MU8K stays,
+                        \ for STL1
 
 .MU8K
 
