@@ -13093,96 +13093,9 @@ ENDIF
                         \ DASC as for 20 and 32; OTHERFILEPR is removed)
  EQUW x4_DASC           \ Token 32: Unused
 
-\ ******************************************************************************
-\
-\       Name: TKN2
-\       Type: Variable
-\   Category: Text
-\    Summary: The extended two-letter token lookup table
-\  Deep dive: Extended text tokens
-\       Area: hot, runs on
-\
-\ ------------------------------------------------------------------------------
-\
-\ Two-letter token lookup table for extended tokens 215-227.
-\
-\ Port: DETOK2 reads the pairs of tokens 228 to 255 past the end of this
-\ table, in QQ16, which follows it ("runs on": 2-build-files/streams.py keeps QQ16
-\ after it). Both are in the hot pass, as TT27 reads QQ16, and in main RAM,
-\ which DETOK2 in the cold pass reads too (bankcheck.py would reject them in
-\ bank 4).
-\
-\ ******************************************************************************
-
-.TKN2
-
- EQUB 12, 10            \ Token 215 = {crlf}
- EQUS "AB"              \ Token 216
- EQUS "OU"              \ Token 217
- EQUS "SE"              \ Token 218
- EQUS "IT"              \ Token 219
- EQUS "IL"              \ Token 220
- EQUS "ET"              \ Token 221
- EQUS "ST"              \ Token 222
- EQUS "ON"              \ Token 223
- EQUS "LO"              \ Token 224
- EQUS "NU"              \ Token 225
- EQUS "TH"              \ Token 226
- EQUS "NO"              \ Token 227
-
-\ ******************************************************************************
-\
-\       Name: QQ16
-\       Type: Variable
-\   Category: Text
-\    Summary: The two-letter token lookup table
-\  Deep dive: Printing text tokens
-\
-\ ------------------------------------------------------------------------------
-\
-\ Two-letter token lookup table for tokens 128-159.
-\
-\ These two-letter tokens can also be used in the extended text token system, by
-\ adding 100 to the token number. So the extended two-letter token 228 is "AL",
-\ the same as the standard two-letter token 128. In this system, the last four
-\ tokens are not available, as they would have numbers greater than 255.
-\
-\ ******************************************************************************
-
-.QQ16
-
- EQUS "AL"              \ Token 128
- EQUS "LE"              \ Token 129
- EQUS "XE"              \ Token 130
- EQUS "GE"              \ Token 131
- EQUS "ZA"              \ Token 132
- EQUS "CE"              \ Token 133
- EQUS "BI"              \ Token 134
- EQUS "SO"              \ Token 135
- EQUS "US"              \ Token 136
- EQUS "ES"              \ Token 137
- EQUS "AR"              \ Token 138
- EQUS "MA"              \ Token 139
- EQUS "IN"              \ Token 140
- EQUS "DI"              \ Token 141
- EQUS "RE"              \ Token 142
- EQUS "A?"              \ Token 143
- EQUS "ER"              \ Token 144
- EQUS "AT"              \ Token 145
- EQUS "EN"              \ Token 146
- EQUS "BE"              \ Token 147
- EQUS "RA"              \ Token 148
- EQUS "LA"              \ Token 149
- EQUS "VE"              \ Token 150
- EQUS "TI"              \ Token 151
- EQUS "ED"              \ Token 152
- EQUS "OR"              \ Token 153
- EQUS "QU"              \ Token 154
- EQUS "AN"              \ Token 155
- EQUS "TE"              \ Token 156
- EQUS "IS"              \ Token 157
- EQUS "RI"              \ Token 158
- EQUS "ON"              \ Token 159
+                        \ Port: TKN2 and QQ16 (the two-letter token tables) are
+                        \ in HAZEL now (elite-data.asm), where every pass sees
+                        \ them
 
 \ ******************************************************************************
 \
