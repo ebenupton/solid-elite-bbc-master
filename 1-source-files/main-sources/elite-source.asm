@@ -3325,13 +3325,10 @@ ENDIF
 \
 \ ******************************************************************************
 
-.ylookup
-
- FOR I%, 0, 255
-
-  EQUB &40 + ((I% DIV 8) * 2)
-
- NEXT
+.ylookup                \ Port: the table is removed (its four readers, LI3,
+                        \ LI15, HL5 and PIXEL, work the page number out
+                        \ instead); the label alone keeps the block in the hot
+                        \ pass, with the empty blocks after it (streams.py)
 
 \ ******************************************************************************
 \
@@ -3942,8 +3939,13 @@ ENDIF
                         \ from X1 to X2
 
  LDY Y1                 \ Look up the page number of the character row that
- LDA ylookup,Y          \ contains the pixel with the y-coordinate in Y1, and
- STA SC+1               \ store it in SC+1, so the high byte of SC is set
+                        \ contains the pixel with the y-coordinate in Y1
+ TYA                    \ Port: A = &40 + 2 * (Y DIV 8), the page number of
+ LSR A                  \ the character row that contains the pixel row in Y,
+ LSR A                  \ worked out rather than looked up in the original's
+ AND #%11111110         \ ylookup table
+ ORA #&40
+ STA SC+1               \ Store it in SC+1, so the high byte of SC is set
                         \ correctly for drawing our line
 
  LDA Y1                 \ Set Y = Y1 mod 8, which is the pixel row within the
@@ -4700,10 +4702,15 @@ ENDIF
                         \ Y1 >= Y2, so we're going from top to bottom as we go
                         \ from Y1 to Y2
 
- LDA ylookup,Y          \ Look up the page number of the character row that
- STA SC+1               \ contains the pixel with the y-coordinate in Y1, and
-                        \ store it in the high byte of SC(1 0) at SC+1, so the
-                        \ high byte of SC is set correctly for drawing our line
+ TYA                    \ Port: A = &40 + 2 * (Y DIV 8), the page number of
+ LSR A                  \ the character row that contains the pixel row in Y,
+ LSR A                  \ worked out rather than looked up in the original's
+ AND #%11111110         \ ylookup table
+ ORA #&40
+ STA SC+1               \ Store the page number of the character row that
+                        \ contains the pixel with the y-coordinate in Y1 in the
+                        \ high byte of SC(1 0) at SC+1, so the high byte of SC
+                        \ is set correctly for drawing our line
 
  TXA                    \ Set A = 2 * bits 2-6 of X1
  AND #%11111100         \
@@ -6025,8 +6032,13 @@ ENDIF
                         \ point
 
  LDY Y1                 \ Look up the page number of the character row that
- LDA ylookup,Y          \ contains the pixel with the y-coordinate in Y1, and
- STA SC+1               \ store it in SC+1, so the high byte of SC is set
+                        \ contains the pixel with the y-coordinate in Y1
+ TYA                    \ Port: A = &40 + 2 * (Y DIV 8), the page number of
+ LSR A                  \ the character row that contains the pixel row in Y,
+ LSR A                  \ worked out rather than looked up in the original's
+ AND #%11111110         \ ylookup table
+ ORA #&40
+ STA SC+1               \ Store it in SC+1, so the high byte of SC is set
                         \ correctly for drawing our line
 
  TYA                    \ Set A = Y1 mod 8, which is the pixel row within the
@@ -6655,9 +6667,13 @@ ENDIF
 
  TAY                    \ Copy the screen y-coordinate from A into Y
 
- LDA ylookup,Y          \ Look up the page number of the character row that
- STA SC+1               \ contains the pixel with the y-coordinate in Y, and
-                        \ store it in the high byte of SC(1 0) at SC+1
+ LSR A                  \ Port: A = &40 + 2 * (Y DIV 8), the page number of
+ LSR A                  \ the character row that contains the pixel row in Y,
+ AND #%11111110         \ worked out rather than looked up in the original's
+ ORA #&40               \ ylookup table (A = Y already)
+ STA SC+1               \ Store the page number of the character row that
+                        \ contains the pixel with the y-coordinate in Y in the
+                        \ high byte of SC(1 0) at SC+1
 
  TXA                    \ Each character block contains 8 pixel rows, so to get
  AND #%11111100         \ the address of the first byte in the character block
