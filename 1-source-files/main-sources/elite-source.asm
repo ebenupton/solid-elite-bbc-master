@@ -41394,7 +41394,7 @@ ENDIF
  ADC R
  STA R
 
- JSR LL5                \ We now have the following:
+ JSR nrsq               \ We now have the following:
                         \
                         \ (R Q) = x^2 + y^2 + z^2
                         \
@@ -41402,6 +41402,9 @@ ENDIF
                         \
                         \ Q = SQRT(R Q)
                         \   = SQRT(x^2 + y^2 + z^2)
+                        \
+                        \ (Port: nrsq, below, which gives what LL5 gives by a
+                        \ table)
                         \
                         \ So Q now contains the length of the vector (x, y, z),
                         \ and we can normalise the vector by dividing each of
@@ -41424,6 +41427,109 @@ ENDIF
 .NO1
 
  RTS                    \ Return from the subroutine
+
+                        \ Port: nrsq: Q = SQRT(R Q), N = (R Q), with what LL5
+                        \ leaves that NORM's callers can see: X = the remainder
+                        \ N - Q^2 (its low byte), S = T = 0, Y = 0 (C and V
+                        \ are LL5's only for N = 0: TIS2 sets C, and no caller
+                        \ reads V). N is shifted left two bits at a time, k
+                        \ times, until its high byte R' is at least 64; then
+                        \ g = SQRT(256 R') rounded down comes from the table
+                        \ SQRTT (HAZEL), plus 1 if (g + 1)^2 <= N' (the shifted
+                        \ N, (g + 1)^2 being QS(2g + 2)), and the root is g >> k
+
+.nrsq
+
+ LDA Q                  \ N's low byte, kept for the remainder, and shifted in
+ STA nrml               \ nrmq
+ STA nrmq
+ LDY #0                 \ k = 0
+ LDA R
+ CMP #64
+ BCS nrs2
+ ORA Q
+ BEQ nrs0               \ N = 0
+ LDA R
+
+.nrs1
+
+ ASL nrmq               \ N' = N' * 4, k = k + 1, until R' >= 64
+ ROL A
+ ASL nrmq
+ ROL A
+ INY
+ CMP #64
+ BCC nrs1
+
+.nrs2
+
+ STA nrmr
+ TAX
+ LDA SQRTT-64,X         \ g = SQRT(256 R') (128 to 255)
+ STA nrmg
+ CMP #255
+ BEQ nrs3
+ ASL A                  \ X = 2g + 2 - 256, for QS(2g + 2) in the tables'
+ ADC #1                 \ upper halves (C = 1 from the ASL, as g >= 128)
+ TAX
+ LDA nrmq               \ C = 1 if N' >= (g + 1)^2
+ CMP QSL+256,X
+ LDA nrmr
+ SBC QSH+256,X
+ LDA nrmg
+ ADC #0                 \ g = g + 1 if so
+ STA nrmg
+
+.nrs3
+
+ LDA nrmg               \ Q = g >> k
+ CPY #0
+ BEQ nrs5
+
+.nrs4
+
+ LSR A
+ DEY
+ BNE nrs4
+
+.nrs5
+
+ STA Q
+ ASL A                  \ X = N - Q^2 (the low byte), Q^2 = QS(2Q)
+ TAX
+ LDA nrml
+ BCS nrs6
+ SEC
+ SBC QSL,X
+ BRA nrs7
+
+.nrs6
+
+ SBC QSL+256,X          \ (C = 1)
+
+.nrs7
+
+ TAX
+ STZ S                  \ S = T = 0 and Y = 0, Z set, as LL5 leaves them
+ STZ T
+ LDY #0
+ RTS
+
+.nrs0
+
+ STA Q                  \ N = 0: Q = 0, X = 0, C = V = 0, as LL5 leaves them
+ TAX
+ STZ S
+ STZ T
+ LDY #0
+ CLC
+ CLV
+ RTS
+
+.nrml EQUB 0            \ nrsq's workspace: N's low byte, N' (low, high), g
+.nrmq EQUB 0
+.nrmr EQUB 0
+.nrmg EQUB 0
 
 \ ******************************************************************************
 \
