@@ -45,7 +45,7 @@
 \
 \ ******************************************************************************
 
- CODE% = &1F51
+ CODE% = &1F57
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/memory-map.md; the glue area, elite-glue.asm,
@@ -3110,21 +3110,9 @@ ENDIF
 \
 \ ******************************************************************************
 
-.VNT3
-
- EQUB 0, 0              \ Port: the palette offset DOVDU19 stores (VNT3+1),
-                        \ which nothing reads any more
-
-.DOVDU19
-
- STA VNT3+1             \ Store the new colour in VNT3+1, in the IRQ1 routine,
-                        \ which modifies which TVT3 palette block gets applied
-                        \ to the mode 1 part of the screen
-                        \ 
-                        \ Port: the palette is fixed now, so VNT3+1 is kept
-                        \ only as a variable
-
- RTS                    \ Return from the subroutine
+                        \ Port: removed, with VNT3 (the palette is fixed:
+                        \ nothing read the offset DOVDU19 stored, and no call
+                        \ of it is left)
 
 \ ******************************************************************************
 \
@@ -18108,9 +18096,8 @@ ENDIF
 
 .HALL
 
- LDA #0                 \ Switch to the mode 1 palette for the space view,
- JSR DOVDU19            \ which is yellow (colour 1), red (colour 2) and cyan
-                        \ (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDA #0                 \ Clear the top part of the screen, draw a border box,
  JSR TT66               \ and set the current view type in QQ11 to 0 (space
@@ -25007,9 +24994,8 @@ ENDIF
 
 .TRADEMODE2
 
- LDA #48                \ Switch to the mode 1 palette for trading screens,
- JSR DOVDU19            \ which is yellow (colour 1), magenta (colour 2) and
-                        \ white (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDA #CYAN              \ Switch to colour 3, which is white in the trade view
  STA COL
@@ -25737,9 +25723,8 @@ ENDIF
  JSR TT66               \ and set the current view type in QQ11 to 32 (Long-
                         \ range Chart)
 
- LDA #16                \ Switch to the mode 1 palette for the trade view, which
- JSR DOVDU19            \ is yellow (colour 1), magenta (colour 2) and white
-                        \ (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDA #CYAN              \ Switch to colour 3, which is white in the chart view
  STA COL
@@ -27187,9 +27172,8 @@ ENDIF
  JSR TT66               \ and set the current view type in QQ11 to 128 (Short-
                         \ range Chart)
 
- LDA #16                \ Switch to the mode 1 palette for the trade view, which
- JSR DOVDU19            \ is yellow (colour 1), magenta (colour 2) and white
-                        \ (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDA #CYAN              \ Switch to colour 3, which is white in the chart view
  STA COL
@@ -39229,8 +39213,8 @@ ENDIF
 
  JSR ZINF               \ Call ZINF to reset the INWK ship workspace
 
- LDA #32                \ Set the mode 1 palette to yellow (colour 1), white
- JSR DOVDU19            \ (colour 2) and cyan (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDA #13                \ Clear the top part of the screen, draw a border box,
  JSR TT66               \ and set the current view type in QQ11 to 13 (rotating
@@ -49123,9 +49107,8 @@ ENDMACRO
 
  LDA #0                 \ Set A = 0, the type number of a space view
 
- JSR DOVDU19            \ Switch to the mode 1 palette for the space view,
-                        \ which is yellow (colour 1), red (colour 2) and cyan
-                        \ (colour 3)
+                        \ Port: DOVDU19 is gone (the palette is fixed, and
+                        \ nothing read the offset it stored)
 
  LDY QQ11               \ If the current view is not a space view, jump up to LQ
  BNE LQ                 \ to set up a new space view
