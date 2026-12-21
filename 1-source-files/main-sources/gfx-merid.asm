@@ -322,13 +322,8 @@ ENDMACRO
  LDA pcn
  ROR A
  STA pv_cn
- STZ pm_p+2             \ (d = 0: d^2 = 0, A9 = 0)
+ STZ pm_p+2             \ (d = 0: d^2 = 0; A9 = 0 below, at pcq's skip)
  STZ pm_p+3
- LDX #2
-.pcl3
- STZ pc_a9,X
- DEX
- BPL pcl3
  LDA pcr                \ d = r c (8.8), and its sign once m is negated (0 if
  STA pv_r               \ d is: then only mx's sign tells the nodes' side)
  LDX pcc
@@ -463,6 +458,9 @@ ENDMACRO
  STA pv_rc
  LDA pv_r2+1
  STA pv_rc+1
+ STZ pc_a9              \ (A9 = 0: pcq writes it otherwise)
+ STZ pc_a9+1
+ STZ pc_a9+2
  JMP pcnm
 .pcq
  LDA pv_hx
