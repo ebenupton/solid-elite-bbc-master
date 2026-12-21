@@ -951,11 +951,19 @@ ENDMACRO
  STA fdc_dl2+2
  STA ft_wd1+2
  STA fsw_d1+2
+ INC A                  \ (f_sight2's rows SGY-SGOUT-1 .. SGY+SGOUT+1 are in
+ STA fsg_dl1+2          \ the next page: asserted there)
+ STA fsg_dl2+2
  LDA fbp_dr,X
  STA fdc_dr1+2
  STA fdc_dr2+2
  STA ft_wd2+2
  STA fsw_d2+2
+ INC A
+ STA fsg_or+2
+ STA fsg_or2+2
+ STA fsg_dr1+2
+ STA fsg_dr2+2
  LDA fbp_ol,X
  STA fdc_ol+2
  LDA fbp_or,X
@@ -3024,15 +3032,16 @@ SGOUT = 20
  LDX #SGX+SGOUT
  JSR f_wcov
  BCS fsg3
- LDA fsw_d2+2           \ this buffer's R_DIRTYR (f_bufpatch), high byte, +1
- INC A                  \ for the +SGY-SGOUT(-1) bases below
- STA fsg_or+2           \ (the low bytes are equal)
- STA fsg_or2+2
- ASSERT LO(R_DIRTYR0) = LO(R_DIRTYR1)
+                        \ (f_bufpatch points the R_DIRTYR and R_DIRTYL bases
+                        \ below at this buffer's: its high byte, +1 for the
+                        \ +SGY-SGOUT(-1) bases; the low bytes are equal)
+ ASSERT LO(R_DIRTYR0) = LO(R_DIRTYR1) AND LO(R_DIRTYL0) = LO(R_DIRTYL1)
  ASSERT HI(R_DIRTYR0+SGY-SGOUT-1) = HI(R_DIRTYR0)+1 AND HI(R_DIRTYR1+SGY-SGOUT-1) = HI(R_DIRTYR1)+1
  ASSERT HI(R_DIRTYR0+SGY-SGOUT-1) = HI(R_DIRTYR0+SGY+SGOUT+1)   \ no page crossings in the loop
+ ASSERT HI(R_DIRTYL0+SGY-SGOUT-1) = HI(R_DIRTYL0)+1 AND HI(R_DIRTYL1+SGY-SGOUT-1) = HI(R_DIRTYL1)+1
+ ASSERT HI(R_DIRTYL0+SGY-SGOUT-1) = HI(R_DIRTYL0+SGY+SGOUT+1)
  LDY #2*SGOUT+1         \ two rows a pass: SGY-SGOUT+Y and SGY-SGOUT-1+Y, Y = 41,
-.fsg2                   \ 39 .. 1 (row SGY+SGOUT+1 is read too; f_sgs ignores it).
+.fsg2                   \ 39 .. 1 (row SGY+SGOUT+1 is read too; fsgs ignores it).
  LDA R_WR+SGY-SGOUT,Y   \ f_wcov with A = X = SGX: WR, DIRTYR >= SGX (= &80,
 .fsg_or                 \ so <> 0) <=> bit 7 set; usually neither is
  ORA R_DIRTYR0+SGY-SGOUT,Y \ patched (high byte, above)
@@ -3045,8 +3054,36 @@ SGOUT = 20
  DEY
  BPL fsg2
  RTS
-.fsgs
- JMP f_sgs              \ (frame_cold.asm: rare, and nothing after here moves)
+.fsgs                   \ bit 7 in one of them: f_wcov with A = X = SGX for
+ CPY #2*SGOUT+1         \ each row (covered <=> R >= &80 and L <= SGX), but
+ BEQ fsgs2              \ not row SGY+SGOUT+1 (Y = 41), outside the sight
+ LDA R_WR+SGY-SGOUT,Y   \ the upper row, SGY-SGOUT+Y: written
+ BPL fsgs1
+ LDA R_WL+SGY-SGOUT,Y
+ CMP #SGX+1
+ BCC fsg3
+.fsgs1
+.fsg_dr1
+ LDA R_DIRTYR0+SGY-SGOUT,Y \ dirty (patched: high byte, f_bufpatch)
+ BPL fsgs2
+.fsg_dl1
+ LDA R_DIRTYL0+SGY-SGOUT,Y \ patched
+ CMP #SGX+1
+ BCC fsg3
+.fsgs2
+ LDA R_WR+SGY-SGOUT-1,Y \ the lower row, SGY-SGOUT-1+Y: written
+ BPL fsgs3
+ LDA R_WL+SGY-SGOUT-1,Y
+ CMP #SGX+1
+ BCC fsg3
+.fsgs3
+.fsg_dr2
+ LDA R_DIRTYR0+SGY-SGOUT-1,Y \ dirty (patched)
+ BPL fsg8
+.fsg_dl2
+ LDA R_DIRTYL0+SGY-SGOUT-1,Y \ patched
+ CMP #SGX+1
+ BCS fsg8               \ neither row covered: carry on
 .fsg3
  LDX F_BACK
  LDA #&FF
