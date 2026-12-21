@@ -14557,8 +14557,7 @@ ENDIF
 
 .mlad
 
- JSR MU8                \ Different signs: MU8 does the rest, as in ADD, and
- BRA mlaj               \ rejoin
+ JMP mlad8              \ Different signs: MU8's work in line, at mlad8 (Port)
 
                         \ Port: MLSA's rare paths, here where the common paths
                         \ jump over them
@@ -14712,8 +14711,7 @@ ENDIF
 
 .mlcd
 
- JSR MU8                \ Different signs: MU8 does the rest, and rejoin
- BRA mlcj
+ JMP mlcd8              \ Different signs: MU8's work in line, at mlcd8 (Port)
 
                         \ Port: MLS2A's rare paths, as MLSA's
 
@@ -15121,6 +15119,76 @@ ENDIF
 
  BRA STC1               \ Jump up to STC1 to draw this new particle (A need not
                         \ be set to y_hi: PIXEL2 starts by loading X1 into A)
+
+.mlad8
+
+                        \ Port: MLSA's different signs: MU8 in line, as in
+                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
+                        \ copies, which stl_pat reaches within 256 bytes of
+                        \ MLSA)
+
+ LDA R
+ SEC
+ SBC P
+ TAX
+ BEQ mlaz8
+ LDA S
+ SBC T1
+ BPL mlab8
+.mlaa8
+ EOR T
+ CLC
+ JMP mlaj
+.mlaz8
+ LDA S
+ SBC T1
+ CMP #%10000001
+ BCS mlaa8
+.mlab8
+ LDA P
+ SEC
+ SBC R
+ TAX
+ LDA T1
+ EOR #%10000000
+ SBC S
+ EOR T
+ JMP mlaj
+
+.mlcd8
+
+                        \ Port: MLS2A's different signs: MU8 in line, as in
+                        \ ADD, leaving A, X and C as MU8 does, and rejoin (here, outside the
+                        \ copies, which stl_pat reaches within 256 bytes of
+                        \ MLSA)
+
+ LDA R
+ SEC
+ SBC P
+ TAX
+ BEQ mlcz8
+ LDA S
+ SBC T1
+ BPL mlcb8
+.mlca8
+ EOR T
+ CLC
+ JMP mlcj
+.mlcz8
+ LDA S
+ SBC T1
+ CMP #%10000001
+ BCS mlca8
+.mlcb8
+ LDA P
+ SEC
+ SBC R
+ TAX
+ LDA T1
+ EOR #%10000000
+ SBC S
+ EOR T
+ JMP mlcj
 
 .mlqr
 

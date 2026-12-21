@@ -140,7 +140,7 @@ def main():
     names = ('SX', 'SY', 'SZ', 'SXL', 'SYL', 'SZL', 'R_SX', 'R_SY', 'R_SS', 'RAND', 'VIEW', 'GFORCE')
     for nm in names + ('QQ11', 'NOSTM', 'DELTA', 'DELT4', 'ALPHA', 'ALP1', 'ALP2', 'BETA', 'BET1', 'BET2') + TEMPS[::2]:
         k = nm[:-2] if nm.endswith('+1') else nm
-        if sa[k] != sb[k]:
+        if sa[k] != sb[k] and k != 'GFORCE':     # (GFORCE, the glue's, may move: each build's own)
             raise SystemExit('%s is at &%04X in the reference, &%04X in the build' % (k, sa[k], sb[k]))
     for nm in RARE:
         if nm in sa:
@@ -154,12 +154,12 @@ def main():
     # does not write it, and nothing reads it before writing it)
     loose = {sa['widget']} if 'STLZT' in sb else set()
     zp = [k for k in range(256) if (k not in temps if not strict else k not in loose) and k not in (0, 1)]
-    arrays = [(nm, sa[nm], 4 if nm == 'RAND' else (1 if nm in ('VIEW', 'GFORCE') else NOST + 1)) for nm in names]
+    arrays = [(nm, sa[nm], sb[nm], 4 if nm == 'RAND' else (1 if nm in ('VIEW', 'GFORCE') else NOST + 1)) for nm in names]
     rnd = random.Random(seed)
 
     def put(nm, v):
         for X in (A, B):
-            X.mem[addr(sa, nm)] = v
+            X.mem[addr(X.sy, nm)] = v
 
     def dornd_seed():
         v = [rnd.randrange(256) for _ in range(4)]
@@ -248,8 +248,8 @@ def main():
         if ra != rb:
             bad.append('registers (A, X, Y, P & NVZC, SP): ref %s, build %s' % (
                 tuple('%02X' % v for v in ra), tuple('%02X' % v for v in rb)))
-        for nm, a0, ln in arrays:
-            va, vb = A.mem[a0:a0 + ln], B.mem[a0:a0 + ln]
+        for nm, a0, b0, ln in arrays:
+            va, vb = A.mem[a0:a0 + ln], B.mem[b0:b0 + ln]
             if va != vb:
                 d = [k for k in range(ln) if va[k] != vb[k]]
                 bad.append('%s differs at %s: ref %s, build %s' % (nm, d[:8], [va[k] for k in d[:8]], [vb[k] for k in d[:8]]))
