@@ -45,7 +45,7 @@
 \
 \ ******************************************************************************
 
- CODE% = &1F57
+ CODE% = &1F4E
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/memory-map.md; the glue area, elite-glue.asm,
@@ -3039,6 +3039,7 @@ ENDIF
 \   Category: Drawing the screen
 \    Summary: Port: start timer 1 running freely, once a frame, in step with
 \             vsync, for the split
+\       Area: cold
 \
 \ ------------------------------------------------------------------------------
 \
@@ -3048,7 +3049,9 @@ ENDIF
 \ starting the count at VSCAN(0 1) and leaving 19966 in the latch, makes it
 \ fire VSCAN(0 1) + 2 us after vsync and then every 19968 us: one frame of
 \ 312 lines of 64 us, from the same crystal, so the split keeps its place in
-\ the frame whatever the interrupt latency at vsync. Called once, by BEGIN.
+\ the frame whatever the interrupt latency at vsync. Called once, by BEGIN
+\ (so it is in the cold pass, through its stub: it reads VSCAN, in the low
+\ pass, which every bank sees).
 \
 \ ******************************************************************************
 
@@ -3064,9 +3067,9 @@ ENDIF
  BIT VIA+&4D            \ Wait for CA1's flag (A = %00000010): vsync
  BEQ t1sy1
 
- LDA VSCAN+1            \ Start timer 1's count at VSCAN(0 1)
+ LDA VSCAN+1            \ Start timer 1's count at VSCAN(0 1) (bankcheck: ok)
  STA VIA+&44
- LDA VSCAN
+ LDA VSCAN              \ bankcheck: ok
  STA VIA+&45
 
  LDA #LO(19966)         \ And from its first underflow on, once a frame
