@@ -2725,7 +2725,52 @@ F_TCOL = &FF            \ text ink: yellow (logical colour 3)
 \ last text steps (F_TCH, whose bit is then cleared), and elsewhere those
 \ whose pixels something overwrote this frame
 
+.ft2j
+ JMP ft2g              \ (f_text2's general walk, out of the fast path's reach)
+
 .f_text2
+ LDX f_tlo              \ the usual case first: one row to look at (f_tlo =
+ BMI ft2j               \ f_thi), with characters, unchanged for this buffer
+ CPX f_thi              \ (F_TCH), and nothing written over it this frame:
+ BNE ft2j               \ then the walk below would draw nothing, and leave
+ LDA F_TMR,X            \ only fz_i = f_thn = the row, and f_tany as below
+ BEQ ft2j
+ LDA F_TCH,X
+ AND f_tbit
+ BNE ft2j
+ TXA                    \ Y = 8 * row (row <= 23)
+ ASL A
+ ASL A
+ ASL A
+ TAY
+ LDA F_BACK             \ R_WL/R_WR and this buffer's DIRTY over the 8 lines:
+ BNE ft2f1              \ written <=> R non-zero
+ LDA R_WR,Y
+ FOR i, 1, 7
+  ORA R_WR+i,Y
+ NEXT
+ FOR i, 0, 7
+  ORA R_DIRTYR0+i,Y
+ NEXT
+ BRA ft2f2
+.ft2f1
+ LDA R_WR,Y
+ FOR i, 1, 7
+  ORA R_WR+i,Y
+ NEXT
+ FOR i, 0, 7
+  ORA R_DIRTYR1+i,Y
+ NEXT
+.ft2f2
+ BNE ft2g               \ something written: the walk
+ STX fz_i
+ STX f_thn
+ LDA f_tany
+ AND f_obit
+ STA f_tany
+ RTS
+
+.ft2g
  LDX #&FF               \ (fz_i: the last row with a character, if any)
  STX fz_i
  BIT f_tlo              \ (no row to look at)
