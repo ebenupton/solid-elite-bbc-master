@@ -45,7 +45,7 @@
 \
 \ ******************************************************************************
 
- CODE% = &1F4E
+ CODE% = &1F46
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/memory-map.md; the glue area, elite-glue.asm,
@@ -2907,6 +2907,10 @@ ENDIF
 
  LDA #1
  TSB VIA+&34
+
+ LDA JSTK               \ Port: if neither the joystick nor the Bitstik is
+ ORA BSTK               \ configured, nothing reads JOPOS (DOKEY and M% test
+ BEQ jvec               \ JSTK and BSTK first), so skip reading the ADC
 
 IF _COMPACT
 
