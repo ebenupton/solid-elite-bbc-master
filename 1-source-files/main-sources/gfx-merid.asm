@@ -1442,26 +1442,43 @@ ENDMACRO
 
 \ PR_SIDE: f = a side's flags at k (Y): its base b EOR M1, M2 from its first
 \ two thresholds (pr_tk + o), and bit 7 between the last two; 3 (off) with
-\ both limbs in the region (in line in pr_seg, for each side)
+\ both limbs in the region (in line in pr_seg, for each side). In the same
+\ pass, each threshold t not yet reached (k < t, the complement of the test
+\ that applies its mask) is offered for pr_ke, the next k at which a flag
+\ changes (the smallest t > k; pr_ke starts at 255)
+
+MACRO PR_TH t, m
+ CPY t
+ BCS a
+ LDX t                  \ k < t: t for pr_ke
+ CPX pr_ke
+ BCS n
+ STX pr_ke
+ BCC n                  \ (always)
+.a
+ EOR m                  \ k >= t: the mask
+.n
+ENDMACRO
+
+MACRO PR_THI t, m       \ (the same with an immediate mask)
+ CPY t
+ BCS a
+ LDX t
+ CPX pr_ke
+ BCS n
+ STX pr_ke
+ BCC n
+.a
+ EOR #m
+.n
+ENDMACRO
 
 MACRO PR_SIDE b, o, f
  LDA b
- CPY pr_tk+o
- BCC n0
- EOR pr_c+R_M1
-.n0
- CPY pr_tk+o+1
- BCC n1
- EOR pr_c+R_M2
-.n1
- CPY pr_tk+o+2
- BCC n2
- EOR #&80
-.n2
- CPY pr_tk+o+3
- BCC n3
- EOR #&80
-.n3
+ PR_TH pr_tk+o, pr_c+R_M1
+ PR_TH pr_tk+o+1, pr_c+R_M2
+ PR_THI pr_tk+o+2, &80
+ PR_THI pr_tk+o+3, &80
  STA f
  AND #3
  CMP #3
@@ -1812,24 +1829,12 @@ ENDMACRO
  JMP pcr2
 .pre1
  TAY
+ LDX #255               \ (pr_ke: none yet)
+ STX pr_ke
  PR_SIDE pr_bd, 0, pr_fd
  PR_SIDE pr_bu, 4, pr_fu
  PR_HEADS pr_fd, pr_hd, pr_hdm, pr_hdp
  PR_HEADS pr_fu, pr_hu, pr_hum, pr_hup
- LDA #255
- STA pr_ke
- LDX #7
-.pre2
- LDA pr_tk,X
- CMP ZK
- BCC pre3
- BEQ pre3
- CMP pr_ke
- BCS pre3
- STA pr_ke
-.pre3
- DEX
- BPL pre2
  CLC
  LDA pr_ke
  ADC pr_c+R_YC
