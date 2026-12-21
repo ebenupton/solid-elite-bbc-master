@@ -11738,8 +11738,63 @@ ENDIF
  BPL P%+5
  JMP MAL3s
 
- FOR i, 0, NI% - 1
+                        \ Port: for the planet and the sun, only the bytes that
+                        \ MVEIT can have changed are copied back (between MALC
+                        \ and here only MVEIT runs for them, the main loop's
+                        \ energy bomb test skipping them): with neither bit 5
+                        \ nor bit 7 of byte #31 set, MVEIT moves the planet
+                        \ (bytes #0 to #8, MV40 and MV45), turns it (#9 to #26,
+                        \ MVS4 and MVS5, and TIDY), damps its pitch and roll
+                        \ counters (#29 and #30) and sets byte #31 (MV5), and
+                        \ it moves the sun (#0 to #8) and returns, having
+                        \ called TIDY (#9 to #26) when (MCNT EOR XSAV) AND 15
+                        \ = 0. The copy is in that order, entered part way
+
+ LDA TYPE               \ A ship: the whole block
+ BPL malw1
+
+ LDA INWK+31            \ Exploding or killed: the whole block
+ AND #%10100000
+ BNE malw1
+
+ LDA TYPE               \ The planet: bytes #9 to #26 and on
+ LSR A
+ BCC malw2
+
+ LDA MCNT               \ The sun: bytes #9 to #26 and on if TIDY ran, else
+ EOR XSAV               \ bytes #0 to #8
+ AND #15
+ BEQ malw2
+ JMP malw4
+
+.malw1
+
+ FOR i, 27, 28
   LDA INWK+i            \ Copy byte i of INWK into the block
+  STA K%+i,Y
+ NEXT
+
+ FOR i, 32, NI% - 1
+  LDA INWK+i
+  STA K%+i,Y
+ NEXT
+
+.malw2
+
+ FOR i, 9, 26
+  LDA INWK+i
+  STA K%+i,Y
+ NEXT
+
+ FOR i, 29, 31
+  LDA INWK+i
+  STA K%+i,Y
+ NEXT
+
+.malw4
+
+ FOR i, 0, 8
+  LDA INWK+i
   STA K%+i,Y
  NEXT
 
