@@ -1567,6 +1567,12 @@ MACRO PR_PUT fl, nx
 ENDMACRO
 
 .PC_ROWS
+ BIT pf_kept            \ the records kept and moved with the disc: the last
+ BPL pcr0               \ call's rows moved, if they can be (pc_mv)
+ JSR pc_mv
+ BCC pcr0
+ RTS
+.pcr0
  LDX #0
  LDY PC_N
  STX pr_n
@@ -1638,7 +1644,7 @@ ENDMACRO
  LDX pr_n
  CPX pr_end
  BCC pcr3
- RTS
+ JMP pc_rk              \ (all the records' rows made: note them for pc_mv)
 .pcr3
  INC pr_n
  LDY pcb_o+1,X          \ the record
@@ -2272,6 +2278,211 @@ pr_lt  = pm_P + 19      \ (2 a record: at most 6; over pm_m8)
 .pcb_o  EQUB 0, RSZ, 2*RSZ, 3*RSZ, 4*RSZ \ the slots' offsets in PCB (and the end)
 .PC_N   EQUB 0          \ the planet's records this frame
 .pc_inv EQUB 0          \ its base colour (the style's EOR its records')
+\ pc_mv: the rows of a call whose records pf_hold kept (moved by the disc's
+\ move since they were made), from the last call's, when that call was the
+\ previous iteration's and built its rows from the same records (pf_ver),
+\ with the same window, and the disc was inside the window's sides then and
+\ is now: the rows are then the last ones moved by (dx, dy), the centre's
+\ move, exactly, as every crossing they hold is inside the disc's span. The
+\ rows R_NDT..R_NDB must be the last ones moved by dy (so that none was
+\ clipped by the window's top or bottom differently). C set if done.
+\ pc_rk notes what pc_mv compares, after a call's rows are made or moved
+
+.pcmf
+ CLC
+ RTS
+.pc_mv
+ LDA pf_ver
+ CMP rk_ver
+ BNE pcmf
+ LDA MCNT               \ (the game's MCNT, counting down: the last call was
+ INC A                  \ the previous iteration's) (bankcheck: ok)
+ CMP rk_mc
+ BNE pcmf
+ LDX #3                 \ the window
+.pcmw
+ LDA R_CL,X
+ CMP rk_w,X
+ BNE pcmf
+ DEX
+ BPL pcmw
+ BIT rk_in              \ the disc inside the window's sides, then and now
+ BPL pcmf
+ JSR pc_in
+ BCC pcmf
+ SEC                    \ dx = pcbx - rk_x, dy = pcby - rk_y, each -128..127
+ LDA pcbx
+ SBC rk_x
+ STA pcm_dx
+ TAX
+ LDA pcbx+1
+ SBC rk_x+1
+ JSR pcm8
+ BCC pcmf
+ SEC
+ LDA pcby
+ SBC rk_y
+ STA pcm_dy
+ TAX
+ LDA pcby+1
+ SBC rk_y+1
+ JSR pcm8
+ BCC pcmf
+ CLC                    \ R_NDT and R_NDB moved by dy
+ LDA rk_t
+ ADC pcm_dy
+ CMP R_NDT
+ BNE pcmf
+ CLC
+ LDA rk_b
+ ADC pcm_dy
+ CMP R_NDB
+ BNE pcmf
+ LDA pcm_dx             \ (the crossings' move, patched into the copies)
+ STA pcm_a0+1
+ STA pcm_a1+1
+ STA pcm_a2+1
+ STA pcm_a3+1
+ LDA pcm_dy
+ BMI pcmu
+ LDY R_NDB              \ dy >= 0: rows NDB down to NDT, from row - dy
+ TYA
+ SEC
+ SBC pcm_dy
+ TAX
+.pcmd
+ JSR pcm_row
+ CPY R_NDT
+ BEQ pc_rk
+ DEY
+ DEX
+ BRA pcmd
+.pcmu
+ LDY R_NDT              \ dy < 0: rows NDT up to NDB, from row - dy
+ TYA
+ SEC
+ SBC pcm_dy
+ TAX
+.pcmv
+ JSR pcm_row
+ CPY R_NDB
+ BEQ pc_rk
+ INY
+ INX
+ BRA pcmv
+.pcm8                   \ C set if (A X) is -128..127
+ CMP #0
+ BEQ pcm8p
+ CMP #&FF
+ BNE pcm8n
+ CPX #&80               \ (&FF: C set if X >= &80)
+ RTS
+.pcm8p
+ CPX #&80               \ (0: C set if X < &80)
+ BCS pcm8n
+ SEC
+ RTS
+.pcm8n
+ CLC
+ RTS
+
+.pcm_row                \ row Y = row X moved by dx (X, Y kept): its count and
+ LDA R_NDN,X            \ colour, and its crossings, each + dx
+ STA R_NDN,Y
+ AND #7
+ BEQ pcr9r
+ STA pcm_n
+ CLC
+ LDA R_NDX0,X
+.pcm_a0
+ ADC #0                 \ (patched: dx; no carry: the crossings are inside the
+ STA R_NDX0,Y           \ span, which is inside the window, in both frames)
+ DEC pcm_n
+ BEQ pcr9r
+ CLC
+ LDA R_NDX1,X
+.pcm_a1
+ ADC #0
+ STA R_NDX1,Y
+ DEC pcm_n
+ BEQ pcr9r
+ CLC
+ LDA R_NDX2,X
+.pcm_a2
+ ADC #0
+ STA R_NDX2,Y
+ DEC pcm_n
+ BEQ pcr9r
+ CLC
+ LDA R_NDX3,X
+.pcm_a3
+ ADC #0
+ STA R_NDX3,Y
+.pcr9r
+ RTS
+
+.pc_rk                  \ note this call's rows (made or moved) for pc_mv
+ LDA pf_ver
+ STA rk_ver
+ LDA MCNT               \ bankcheck: ok
+ STA rk_mc
+ LDA R_NDT
+ STA rk_t
+ LDA R_NDB
+ STA rk_b
+ LDX #3
+.pck1
+ LDA R_CL,X
+ STA rk_w,X
+ LDA pcbx,X             \ (pcbx, pcby)
+ STA rk_x,X
+ DEX
+ BPL pck1
+ JSR pc_in
+ ROR rk_in
+ SEC
+ RTS
+
+.pc_in                  \ C set if the disc (pcbx, pf_r) is inside the
+ SEC                    \ window's sides: pcbx - r >= R_CL and pcbx + r <= R_CR
+ LDA pcbx
+ SBC pf_r
+ TAX
+ LDA pcbx+1
+ SBC #0
+ BNE pcin0
+ CPX R_CL
+ BCC pcin0
+ CLC
+ LDA pcbx
+ ADC pf_r
+ TAX
+ LDA pcbx+1
+ ADC #0
+ BNE pcin0
+ CPX R_CR
+ BEQ pcin1
+ BCS pcin0
+.pcin1
+ SEC
+ RTS
+.pcin0
+ CLC
+ RTS
+
+.rk_ver EQUB &FF        \ the last call's records' version, MCNT, R_NDT, R_NDB,
+.rk_mc  EQUB 0          \ window and centre, and whether the disc was inside
+.rk_t   EQUB 0          \ the window's sides (bit 7)
+.rk_b   EQUB 0
+.rk_w   SKIP 4
+.rk_x   EQUW 0
+.rk_y   EQUW 0
+.rk_in  EQUB 0
+.pcm_dx EQUB 0          \ the move
+.pcm_dy EQUB 0
+.pcm_n  EQUB 0          \ (pcm_row's count)
+
+
 .pcbx   EQUW 0          \ the body: its centre and radius
 .pcby   EQUW 0
 .pcr    EQUB 0
