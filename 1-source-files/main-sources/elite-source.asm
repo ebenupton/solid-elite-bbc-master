@@ -23652,7 +23652,7 @@ ENDIF
 \
 \ Port: not run (its only caller, PLS4, is Area: none: the renderer's circle
 \ engine draws the planet's detail), so only its labels and the RTS at ARSR1
-\ are assembled, which cnt2 and LASLI2 branch to; its table, ACT, is gone
+\ are assembled, which cnt2 branches to; its table, ACT, is gone
 \
 \ ******************************************************************************
 
@@ -23829,67 +23829,17 @@ ENDIF
  JSR H_LAS2             \ Port: in record mode there are no beams to draw or
                         \ remove here (gfx-hooks.asm)
 
- LDA QQ11               \ If this is not a space view (i.e. QQ11 is non-zero)
- BNE ARSR1              \ then jump to MA9 to return from the main flight loop
-                        \ (as ARSR1 is an RTS)
+ LDA QQ11               \ Port: the original returned here (BNE ARSR1) if this
+                        \ is not a space view (QQ11 non-zero), with A = QQ11
 
- LDA #RED               \ Switch to colour 2, which is red in the space view
- STA COL
+                        \ Port: the original's drawing of the laser lines that
+                        \ followed (and its subroutine las) is gone. H_LAS2
+                        \ returns from LASLI2 in record mode (QQ11 OR GFORCE
+                        \ zero), and GFORCE is non-zero only inside HFS1,
+                        \ which never calls LASLI, so with QQ11 = 0 nothing
+                        \ gets here
 
- LDA #32                \ Set A = 32 and Y = 224 for the first set of laser
- LDY #224               \ lines (the wider pair of lines)
-
- DEC LASY               \ Decrement the y-coordinate of the centre point to move
- DEC LASY               \ it up the screen by two pixels for the top set of
-                        \ lines, so the wider set of lines aim slightly higher
-                        \ than the narrower set
-
- JSR las                \ Call las below to draw the first set of laser lines
-
- INC LASY               \ Increment the y-coordinate of the centre point to put
- INC LASY               \ it back to the original position
-
- LDA #48                \ Fall through into las with A = 48 and Y = 208 to draw
- LDY #208               \ a second set of lines (the narrower pair)
-
-                        \ The following routine draws two laser lines, one from
-                        \ the centre point down to point A on the bottom row,
-                        \ and the other from the centre point down to point Y
-                        \ on the bottom row. We therefore get lines from the
-                        \ centre point to points 32, 48, 208 and 224 along the
-                        \ bottom row, giving us the triangular laser effect
-                        \ we're after
-
-.las
-
- STA X2                 \ Set X2 = A
-
- LDA LASX               \ Set (X1, Y1) to the random centre point we set above
- STA X1
- LDA LASY
- STA Y1
-
- LDA #2*Y-1             \ Set Y2 = 2 * #Y - 1. The constant #Y is 96, the
- STA Y2                 \ y-coordinate of the mid-point of the space view, so
-                        \ this sets Y2 to 191, the y-coordinate of the bottom
-                        \ pixel row of the space view
-
- JSR LOIN               \ Draw a line from (X1, Y1) to (X2, Y2), so that's from
-                        \ the centre point to (A, 191)
-
- LDA LASX               \ Set (X1, Y1) to the random centre point we set above
- STA X1
- LDA LASY
- STA Y1
-
- STY X2                 \ Set X2 = Y
-
- LDA #2*Y-1             \ Set Y2 = 2 * #Y - 1, the y-coordinate of the bottom
- STA Y2                 \ pixel row of the space view (as before)
-
- JMP LOIN               \ Draw a line from (X1, Y1) to (X2, Y2), so that's from
-                        \ the centre point to (Y, 191), and return from
-                        \ the subroutine using a tail call
+ RTS                    \ Return from the subroutine
 
 \ ******************************************************************************
 \
