@@ -5072,13 +5072,9 @@ ENDMACRO
 \
 \ ******************************************************************************
 
-.ACT
-
- FOR I%, 0, 31
-
-  EQUB INT((128 / PI) * ATN(I% / 32) + 0.5)
-
- NEXT
+                        \ Port: removed (unread: its only reader, ARS1 in
+                        \ ARCTAN, is not run, as ARCTAN's only caller, PLS4,
+                        \ is Area: none)
 
 \ ******************************************************************************
 \

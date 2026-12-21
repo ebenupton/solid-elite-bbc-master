@@ -23624,6 +23624,7 @@ ENDIF
 \   Category: Maths (Geometry)
 \    Summary: Calculate A = arctan(P / Q)
 \  Deep dive: The sine, cosine and arctan tables
+\       Area: none
 \
 \ ------------------------------------------------------------------------------
 \
@@ -23646,6 +23647,12 @@ ENDIF
 \ Other entry points:
 \
 \   ARSR1               Contains an RTS
+\
+\ ------------------------------------------------------------------------------
+\
+\ Port: not run (its only caller, PLS4, is Area: none: the renderer's circle
+\ engine draws the planet's detail), so only its labels and the RTS at ARSR1
+\ are assembled, which cnt2 and LASLI2 branch to; its table, ACT, is gone
 \
 \ ******************************************************************************
 
