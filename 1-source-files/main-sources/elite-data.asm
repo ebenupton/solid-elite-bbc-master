@@ -110,6 +110,42 @@
 
 \ ******************************************************************************
 \
+\       Name: SQTL
+\       Type: Variable
+\   Category: Maths (Arithmetic)
+\    Summary: Port: quarter squares about 64, QS(|i - 64|), for STL1's multiplies
+\
+\ ------------------------------------------------------------------------------
+\
+\ Port: SQTL and SQTH, a page each, hold the low and high bytes of QS(|i - 64|)
+\ = (i - 64)^2 / 4 rounded down, for i = 0 to 255. STL1's in-line multiplies
+\ by k (q <= 63 for MLU3, b <= 31 for MULTS) read QS(m + k) at 64 + k + m and
+\ QS(|m - k|) at 64 - k + m, for m = |A| <= 127, so both are in the page
+\ whichever of m and k is the larger, with no test and no page crossing
+\ (first in HAZEL, at &C000, so that each table is a page)
+\
+\ ******************************************************************************
+
+.SQTL
+
+ FOR I%, 0, 255
+
+  EQUB LO((I% - 64) * (I% - 64) DIV 4)
+
+ NEXT
+
+.SQTH
+
+ FOR I%, 0, 255
+
+  EQUB HI((I% - 64) * (I% - 64) DIV 4)
+
+ NEXT
+
+ ASSERT LO(SQTL) = 0 AND SQTH = SQTL + 256
+
+\ ******************************************************************************
+\
 \       Name: XX21
 \       Type: Variable
 \   Category: Drawing ships

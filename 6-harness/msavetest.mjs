@@ -75,11 +75,12 @@ cpu.debugInstruction.add(pc => {
         if (PK) { for (let a = PK[0]; a < PK[1]; a++) cpu.ramRomOs[a] = (a * 37) & 255; pkAt = crc(...PK); }
     }
     return false; });
-// the game data from XX21 (the blueprints and their tables) as the build has
-// it, in HAZEL from &C000 (3-assembled-output/HZDATA.bin, next to the symbols)
+// the game data as the build has it, in HAZEL from &C000 (3-assembled-output/
+// HZDATA.bin, next to the symbols: XX21, the blueprints and their tables, and
+// whatever other hot data the build puts there, from &C000 on)
 const BD = dirname(a.syms || CAND_SYMS);
 const XX21 = sy.XX21;
-const PARTS = [[XX21, readFileSync(`${BD}/HZDATA.bin`)]];
+const PARTS = [[0xC000, readFileSync(`${BD}/HZDATA.bin`)]];
 const dataPhys = HZ;
 await secs(28);
 await snap("title");
