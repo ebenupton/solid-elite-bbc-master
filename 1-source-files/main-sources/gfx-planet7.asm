@@ -44,14 +44,6 @@
  BCC pfh9
  STA pcr
  STA pf_r
- LDA XC                 \ (the engine's workspace is Elite's &10-&26: these
- STA pm_zsave           \ four in it are the game's across the planet)
- LDA COL
- STA pm_zsave+1
- LDA YC
- STA pm_zsave+2
- LDA QQ17
- STA pm_zsave+3
  LDA K3                 \ the centre (K3 and K4 are in &10-&28: read before
  STA pcbx               \ the workspace is used)
  LDA K3+1
@@ -61,8 +53,16 @@
  LDA K4+1
  STA pcby+1
  STZ pc_inv
- JSR pf_hold            \ (the last records, moved with the disc)
- BCS pfh3h
+ JSR pf_hold            \ (the last records, moved with the disc: they touch
+ BCS pfh3h              \ none of the four below)
+ LDA XC                 \ (the engine's workspace is Elite's &10-&26: these
+ STA pm_zsave           \ four in it are the game's across the planet, kept
+ LDA COL                \ while the records are made)
+ STA pm_zsave+1
+ LDA YC
+ STA pm_zsave+2
+ LDA QQ17
+ STA pm_zsave+3
  LDA PF_CLS
  BNE pfh2
  INC pc_inv             \ (the beach ball: base 1)
@@ -72,13 +72,6 @@
  JSR pf_craters
 .pfh3
  JSR pf_note
-.pfh3h
- LDA PC_N               \ (records, or a base colour)
- ORA pc_inv
- BEQ pfh7
- LDA #&80
- TSB PF_CLS
-.pfh7
  LDA pm_zsave
  STA XC
  LDA pm_zsave+1
@@ -87,6 +80,13 @@
  STA YC
  LDA pm_zsave+3
  STA QQ17
+.pfh3h
+ LDA PC_N               \ (records, or a base colour)
+ ORA pc_inv
+ BEQ pfh7
+ LDA #&80
+ TSB PF_CLS
+.pfh7
 .pfh9
  PLY
  PLX
