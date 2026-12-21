@@ -11399,8 +11399,8 @@ ENDIF
                         \ the planet
 
  STA R                  \ We are getting close to the planet, so we need to
- JSR LL5                \ work out how close. We know from the above that A
-                        \ contains our altitude squared, so we store A in R
+ STZ Q                  \ work out how close. We know from the above that A
+ JSR LL5                \ contains our altitude squared, so we store A in R
                         \ and call LL5 to calculate:
                         \
                         \   Q = SQRT(R Q) = SQRT(A Q)
@@ -11408,6 +11408,15 @@ ENDIF
                         \ Interestingly, Q doesn't appear to be set to 0 for
                         \ this calculation, so presumably this doesn't make a
                         \ difference
+                        \
+                        \ Port: it does (with R = 0, Q decides between an
+                        \ altitude of 0, a crash, and survival), and Q is
+                        \ whatever the last routine to use it left there, so
+                        \ Q is set to 0 here: the result no longer depends on
+                        \ which routine ran last, or on what it leaves in Q
+                        \ (the harness sets Q = 0 at this call in the
+                        \ original too, 6-harness/README.md, "The altitude"),
+                        \ and the speed-ups may leave Q differently
 
  LDA Q                  \ Store the result in ALTIT, our altitude
  STA ALTIT

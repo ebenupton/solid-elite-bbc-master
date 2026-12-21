@@ -3,12 +3,14 @@
 // (a renderer optimisation must draw exactly the same pixels).
 //
 // node 6-harness/mfbcmp.mjs --out file.json [--disc d] [--syms s] [--iters N]
-//                         [--every K] [--seedfile f] [--frames] [--mask r,c0,c1]
+//                         [--every K] [--seedfile f] [--frames] [--mask r,c0,c1] [--views]
 // node 6-harness/mfbcmp.mjs --cmp a.json b.json
 //
 // At the end of each K-th iteration's frame (hframe's return from G_FRAME),
 // hashes main RAM's and shadow RAM's &4000-&6FFF (both buffers) and records
 // them by iteration. --cmp lists the iterations whose buffers differ.
+// --views: the pilot changes view in flight, as mcompare.mjs --views (the
+// gate's view-change run).
 // --frames: instead, at every entry to F_FRAME's f_reset in bank 6 (the end
 // of every rendered frame, and every non-space-view F_FRAME call: each
 // main-loop iteration, the title, the briefing, the hangar, the death
@@ -47,7 +49,7 @@ const hashBufs = cpu => {
     const h = b => createHash("sha1").update(b).digest("hex").slice(0, 16);
     return MASK ? h(both) + "/" + h(maskCells(both, MASK)) : h(both);
 };
-await runElite({ disc: a.disc || CAND_DISC, syms: sy, pilot: makePilot(), iters: ITERS, patch: patchCommander, seed,
+await runElite({ disc: a.disc || CAND_DISC, syms: sy, pilot: makePilot({ views: !!a.views }), iters: ITERS, patch: patchCommander, seed,
     onIter: (i, s, r) => { if (i !== cur) nIn = 0; cur = i; const cpu = r.cpu; if (inst) return; inst = true;
         cpu.debugInstruction.add(pc => {
             if (a.frames) {

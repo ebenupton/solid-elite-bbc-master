@@ -3,7 +3,7 @@
 // alter the picture: how many frames, rows and pixels, and where).
 //
 // node 6-harness/mfbdump.mjs --out FILE [--disc d] [--syms s] [--iters N]
-//                           [--seedfile f]
+//                           [--seedfile f] [--views]  (--views: the pilot changes view, as mcompare.mjs --views)
 //
 // At every entry to F_FRAME's f_reset in bank 6 (as mfbcmp.mjs --frames:
 // the end of every rendered frame, keyed iteration.n), the buffer the frame
@@ -16,7 +16,7 @@ import { runElite, loadSyms, CAND_SYMS, CAND_DISC } from "./mlib.mjs";
 import { makePilot, patchCommander } from "./mpilot.mjs";
 import { readFileSync, writeFileSync, openSync, writeSync, closeSync } from "fs";
 import { parseArgs } from "./args.mjs";
-const a = parseArgs({ disc: "value", syms: "value", iters: "value", out: "value", seedfile: "value" });
+const a = parseArgs({ disc: "value", syms: "value", iters: "value", out: "value", seedfile: "value", views: "flag" });
 if (!a.out) { console.error("--out FILE needed"); process.exit(2); }
 const sy = loadSyms(a.syms || CAND_SYMS);
 const seed = a.seedfile ? JSON.parse(readFileSync(a.seedfile, "utf8")) : null;
@@ -26,7 +26,7 @@ const meta = [];
 let cur = -1, nIn = 0, inst = false, seen = false, planet = null, pIter = -1;
 const last = [null, null];
 const eq = (x, y) => { if (!y) return false; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; return true; };
-await runElite({ disc: a.disc || CAND_DISC, syms: sy, pilot: makePilot(), iters: +(a.iters || 10000), patch: patchCommander, seed, maxSecs: 40000,
+await runElite({ disc: a.disc || CAND_DISC, syms: sy, pilot: makePilot({ views: !!a.views }), iters: +(a.iters || 10000), patch: patchCommander, seed, maxSecs: 40000,
     onIter: (i, s, r) => { if (i !== cur) nIn = 0; cur = i; const cpu = r.cpu, m = cpu.ramRomOs; if (inst) return; inst = true;
         cpu.debugInstruction.add(pc => {
             if (pc === sy.PF_HOOK && (cpu.romsel & 15) === 7) {
