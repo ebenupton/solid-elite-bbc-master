@@ -5114,6 +5114,28 @@ ENDMACRO
 
 \ ******************************************************************************
 \
+\       Name: mlbtt
+\       Type: Variable
+\   Category: Stardust
+\    Summary: Port: STL1's MLSB skip thresholds: |y_hi| * b < 256 if and only if
+\             |y_hi| < mlbtt(b)
+\
+\ ******************************************************************************
+
+.mlbtt
+
+ EQUB 0                 \ b = 0: never (MLSB is then mlbk)
+
+ EQUB 128, 128          \ b = 1, 2: always (|y_hi| <= 127)
+
+ FOR I%, 3, 31
+
+  EQUB (256 + I% - 1) DIV I%
+
+ NEXT
+
+\ ******************************************************************************
+\
 \       Name: TKN2
 \       Type: Variable
 \   Category: Text

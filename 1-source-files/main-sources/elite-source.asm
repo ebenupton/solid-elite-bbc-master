@@ -14187,6 +14187,11 @@ ENDIF
  LDX #MLSB-MLSA
  LDY #mlbk-MLSB-2
  JSR stl_pat
+ LDA BET1               \ Port: and MLSB's skip threshold for b = BET1 AND 31
+ AND #31
+ TAX
+ LDA mlbtt,X
+ STA mlbt+1
 
  JSR stqpat             \ Port: patch -beta into STL1's y - beta * 256 (stld)
 
@@ -14695,6 +14700,28 @@ ENDIF
  STA T
  BRA mlc0
 
+.mlbs
+
+                        \ Port: MLSB skipped, as |y_hi| * b < 256 (mlbt): the
+                        \ product's high byte, and so 2 * (beta * y / 256)^2,
+                        \ is 0, and x = (S R) is stored as mlbc stores it then:
+                        \ unchanged, but for -0 (S = &80, R = 0), which ADD
+                        \ (at stlb) makes +0. Q, P, T and T1 are not written
+
+ LDX S
+ LDA R
+ STA SXL,Y
+ BNE mlbs1
+ CPX #%10000000
+ BNE mlbs1
+ LDX #0
+
+.mlbs1
+
+ TXA
+ STA SX,Y
+ JMP stld
+
 .mlcn
 
  ORA #%10000000         \ Give A the sign of the argument
@@ -14730,6 +14757,12 @@ ENDIF
                         \
                         \ Port: and (S R) = XX(1 0) now, as MUT2 did (MULTS
                         \ below leaves S and R alone)
+
+ LDA YY+1               \ Port: skip MLSB at mlbs if |y_hi| * b < 256, i.e.
+ AND #%01111111         \ |y_hi| < t, t = 256 / b rounded up (t = 128 for b = 1
+.mlbt                   \ or 2, which skips every MLSB; patched by STARS1 from
+ CMP #0                 \ mlbtt; 0 for b = 0, whose MLSB is mlbk, unskipped)
+ BCC mlbs
 
  LDA YY+1               \ Set A to y_hi and set it to the flipped sign of beta
  EOR BET2+1
