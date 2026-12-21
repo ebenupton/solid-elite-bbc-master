@@ -26225,10 +26225,10 @@ ENDIF
 
  JSR TT67               \ Print a newline
 
- LDX #0                 \ These instructions have no effect, as they are
- STX R                  \ repeated at the start of gnum, which we call next.
- LDX #12                \ Perhaps they were left behind when code was moved from
- STX T1                 \ here into gnum, and weren't deleted?
+                        \ Port: the original's LDX #0 : STX R : LDX #12 :
+                        \ STX T1 is gone: these instructions have no effect,
+                        \ as they are repeated at the start of gnum, which we
+                        \ call next
 
 .TT223K                 \ This label is a duplicate of a label in the gnum
                         \ routine, so this could also be a remnant from code
