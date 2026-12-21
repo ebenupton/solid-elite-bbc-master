@@ -1052,19 +1052,11 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA RZ_T0               \ oL
 .^r_pt51 LDY r_sr,X       \ (Y = oR kept until the TYA below; emp leaves Y alone)
   STY RZ_T1               \ oR
-  LDA R_NDISCL,X          \ nL, nR: clamped to the window (empty: 255, 0)
-  CMP R_CL
-  BCS c0
-  LDA R_CL
-.c0
-  STA RZ_T2
-.^r_pt53 STA r_sl,X       \ (before r_sr: nothing reads either in between)
-  LDA R_NDISCR,X
-  CMP R_CR
-  BCC c1
-  LDA R_CR
-.c1
-  CMP RZ_T2
+  LDA R_NDISCL,X          \ nL, nR (empty: 255, 0): inside the window already,
+  STA RZ_T2               \ as every maker of the disc rows clips them to it (the
+.^r_pt53 STA r_sl,X       \ frame's f_discspans and its kept rows, keyed by the
+  LDA R_NDISCR,X          \ window), so not clamped (before r_sr: nothing reads
+  CMP RZ_T2               \ either in between)
   BCC emp                 \ nR < nL: empty (out of line)
 .c1b
   STA RZ_T3
@@ -1271,17 +1263,9 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA r_dL
 .^r_pt20 LDA r_dr,Y
   STA r_dR
-  LDA R_NDISCL,Y
-  CMP R_CL
-  BCS n1
-  LDA R_CL
-.n1
+  LDA R_NDISCL,Y          \ (inside the window already, as at r_dp2)
   STA r_nL
   LDA R_NDISCR,Y
-  CMP R_CR
-  BCC n2
-  LDA R_CR
-.n2
   STA r_nR
   CMP r_nL
   BCS n3

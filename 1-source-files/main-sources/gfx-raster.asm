@@ -48,7 +48,9 @@
 \   R_SX,R_SY,R_SS     24-entry star arrays: x, y (8-bit), size 1..3 (0: none)
 \   R_SCOL             star colour byte (R_INIT sets &FF = logical colour 3)
 \   R_NDT, R_NDB       new disc rows for R_DISCROWS (NDT > NDB: no disc)
-\   R_NDISCL/R_NDISCR  new disc spans (rows NDT..NDB only) [192 each]
+\   R_NDISCL/R_NDISCR  new disc spans (rows NDT..NDB only) [192 each],
+\                      inside the clip window (or empty): R_DISCROWS does
+\                      not clamp them
 \   R_DIRTYL0/R0, R_DIRTYL1/R1  per-buffer dirty extents  [192 each]
 \   R_DISCL0/R0,  R_DISCL1/R1   per-buffer disc spans     [192 each]
 \   R_WL, R_WR         this frame's written extents (see R_DISCROWS) [192]
