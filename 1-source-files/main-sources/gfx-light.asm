@@ -329,7 +329,9 @@ IF LIGHTPASS = 4        \ (elite-layout.asm: at bank 4's end, in game context)
  RTS
 
 \ lv_mul: (X A) = v * a / 256 (16-bit signed; v = LV component X, or K2 if
-\ X = &FF; A = a, sign-magnitude), truncated towards zero
+\ X = &FF; A = a, sign-magnitude), truncated towards zero. The magnitude is
+\ m |v| / 256 = m vh + (m vl) / 256 (m = |a|, |v| = (vh vl)), rounded down,
+\ which is exact: two products by quarter squares (lv_qs)
 
 .lv_mul
  STA lv_s               \ sign of the product in bit 7, then of v
@@ -346,7 +348,6 @@ IF LIGHTPASS = 4        \ (elite-layout.asm: at bank 4's end, in game context)
 .lvm2
  STA lv_u
  STY lv_u+1
- STZ lv_u+2
  TYA
  EOR lv_s
  STA lv_s
@@ -360,33 +361,23 @@ IF LIGHTPASS = 4        \ (elite-layout.asm: at bank 4's end, in game context)
  SBC lv_u+1
  STA lv_u+1
 .lvm3
- STZ lv_a
- STZ lv_a+1
- STZ lv_a+2
+ LDX lv_m               \ m = 0: the product is 0, (X A) = 0
+ BNE lvm4
+ TXA
+ RTS
 .lvm4
- LSR lv_m
- BCC lvm5
- CLC
- LDA lv_a
- ADC lv_u
+ LDA lv_u               \ (m vl) / 256
+ JSR lv_qs
  STA lv_a
- LDA lv_a+1
- ADC lv_u+1
- STA lv_a+1
- LDA lv_a+2
- ADC lv_u+2
- STA lv_a+2
-.lvm5
- LDA lv_m
- BEQ lvm6
- ASL lv_u
- ROL lv_u+1
- ROL lv_u+2
- BRA lvm4
-.lvm6
- LDA lv_a+1             \ (X A) = acc / 256, signed
- LDX lv_a+2
- BIT lv_s
+ LDA lv_u+1             \ m vh
+ JSR lv_qs
+ TAX
+ LDA lv_p               \ (X A) = m vh + (m vl) / 256
+ CLC
+ ADC lv_a
+ BCC P%+3
+ INX
+ BIT lv_s               \ signed
  BPL lvm7
  EOR #&FF
  CLC
@@ -398,6 +389,46 @@ IF LIGHTPASS = 4        \ (elite-layout.asm: at bank 4's end, in game context)
  TAX
  PLA
 .lvm7
+ RTS
+
+\ lv_qs: (A lv_p) = lv_m * A (lv_m 1..127, A 0..255), by quarter squares:
+\ QS(A + m) - QS(|A - m|)
+
+.lv_qs
+ TAY
+ CLC
+ ADC lv_m
+ TAX                    \ X = A + m (C: 256 or more)
+ BCS lvq2
+ TYA
+ SEC
+ SBC lv_m
+ BCS lvq1
+ EOR #&FF               \ (C clear)
+ INC A
+ SEC
+.lvq1
+ TAY                    \ Y = |A - m|
+ LDA QSL,X              \ bankcheck: ok
+ SBC QSL,Y              \ bankcheck: ok
+ STA lv_p
+ LDA QSH,X              \ bankcheck: ok
+ SBC QSH,Y              \ bankcheck: ok
+ RTS
+.lvq2
+ TYA
+ SBC lv_m               \ (C set)
+ BCS lvq3
+ EOR #&FF
+ INC A
+ SEC
+.lvq3
+ TAY
+ LDA QSL+256,X          \ bankcheck: ok
+ SBC QSL,Y              \ bankcheck: ok
+ STA lv_p
+ LDA QSH+256,X          \ bankcheck: ok
+ SBC QSH,Y              \ bankcheck: ok
  RTS
 
 
@@ -413,8 +444,9 @@ IF LIGHTPASS = 4        \ (elite-layout.asm: at bank 4's end, in game context)
 .lv_sg   SKIP 3         \ and their signs (bit 7)
 .lv_l    SKIP 1         \ the length, in units of the top byte
 .lv_m    SKIP 1         \ lv_mul: multiplier magnitude (and the search's bit)
-.lv_u    SKIP 3         \ lv_mul: |v|, shifted
-.lv_a    SKIP 3         \ lv_mul: accumulator
+.lv_u    SKIP 2         \ lv_mul: |v|
+.lv_a    SKIP 2         \ lv_mul: (m vl) / 256 (and the search's quotient)
+.lv_p    SKIP 1         \ lv_qs: the product's low byte
 .lv_k2   SKIP 2         \ MV40's K2
 ENDIF
 
