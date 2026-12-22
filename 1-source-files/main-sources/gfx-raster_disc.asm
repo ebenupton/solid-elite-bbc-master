@@ -213,6 +213,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA r_pt156+2
   STA r_pt158+2
   STA r_pt159+2
+  STA r_pt160+2
   LDA r_sbh_bdx0,X          \ group r_bdx0
   STA r_pt93+2
   STA r_pt100+2
@@ -355,7 +356,26 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
 .^r_pt409 LDA r_dl,X
   INC A
   BNE gd                  \ dirty
-  JSR r_dpe
+  STX RZ_Y                \ r_dpe's head in line: a one-colour row (the same
+  LDA R_NDN,X             \ count, 0, and colour) straight to r_dp2 or r_dpb
+.^r_pt160 CMP r_bdn,X
+  BNE chd
+  ASL A
+  BNE chs
+  BCS chb
+  JSR r_dp2+2
+  LDX RZ_Y
+  BRA nx
+.chb
+  JSR r_dpb
+  LDX RZ_Y
+  BRA nx
+.chs
+  JSR r_dpsc              \ (A = 2 count: r_dpe's sc)
+  LDX RZ_Y
+  BRA nx
+.chd
+  JSR r_dpdf              \ (r_dpe's df: another count or colour)
   LDX RZ_Y
   BRA nx
 .nz                       \ 1 to 3 boundaries, as stored (A = 2 count; 4
@@ -740,6 +760,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   JMP r_dp2+2             \ with the pairs swapped round it, B (RZ_Y = X
                           \ already: skip STX)
 .sc
+.^r_dpsc
   LSR A                   \ (both spans there: a count of one to three)
   STA r_ok
   STA r_nk
@@ -747,6 +768,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   LDA R_NDN,X
   JMP rs_cs
 .df                       \ another count or colour
+.^r_dpdf
 .^r_pt155 LDA r_bdn,X
   CMP #&40
   BEQ rp                  \ (the old count unknown)
