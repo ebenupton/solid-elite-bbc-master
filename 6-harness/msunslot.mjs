@@ -140,7 +140,11 @@ async function fly(scene, who, disc, sy, ref, seedBoot, patch) {
     function hook(pc) {
         for (let q = open.length - 1; q >= 0; q--) {
             const o = open[q];
-            if (cpu.s <= o.sp) continue;
+            // (a leaf routine, SUNUP, also ends when an instruction outside it
+            // runs at its own stack depth: jsbeeb calls no hook for the
+            // instruction an interrupt returns to, so an interrupt at its RTS
+            // would otherwise keep it open through its caller's next call)
+            if (cpu.s <= o.sp && !(o.hi && cpu.s === o.sp && (pc < o.lo || pc > o.hi))) continue;
             open.splice(q, 1);
             const after = snap(), changed = [];
             for (let i = 0; i < after.length; i++) if (after[i] !== o.before[i]) changed.push(addrs[i]);
@@ -160,7 +164,11 @@ async function fly(scene, who, disc, sy, ref, seedBoot, patch) {
         if (mv2) mvArm = false;
         else if (at(L.TT100, pc)) { if (ttIter === iter) tt++; else { ttIter = iter; tt = 1; } }
         else if (at(L.SUNSC, pc)) { count.SUNSC++; if (DBG && iter >= DBG[0] && iter <= DBG[1]) console.log(`${who} ${iter} SUNSC X=${cpu.x} SSPR=${rb(sy.SSPR)} SUNPF=${rb(pf).toString(16)} FRIN=${Array.from({ length: 13 }, (_, k) => rb(sy.FRIN + k)).join(",")}`); }
-        else if (at(L.SUNUP, pc)) { count.SUNUP++; open.push({ name: "SUNUP", sp: cpu.s, before: snap() }); }
+        else if (at(L.SUNUP, pc)) {
+            count.SUNUP++;
+            let hi = pc; while (cpu.readmem(hi) !== 0x60 && hi < pc + 64) hi++;     // (its RTS: SUNUP is a leaf)
+            open.push({ name: "SUNUP", sp: cpu.s, before: snap(), lo: pc, hi });
+        }
         else if (at(L.SUNBK, pc)) { count.SUNBK++; open.push({ name: "SUNBK", sp: cpu.s, before: snap(), parked: !!(rb(pf) & 0x80) && !!rb(sy.SSPR) }); }
         else if (L.SUNLAU && pc === L.SUNLAU.a + 3 && (L.SUNLAU.b === null || (cpu.romsel & 15) === L.SUNLAU.b)) { count.SUNLAU++; open.push({ name: "SUNLAU", sp: cpu.s, before: snap() }); }
         else if (at(L.SOLAR, pc)) solarArm = true;
