@@ -245,6 +245,12 @@ def main():
         ra = A.stars(regs)
         rb = B.stars(regs)
         bad = []
+        if 'STXS' in sb:
+            # a build whose STL1 takes the screen y from a table (STYS) leaves V
+            # as the code before it does, not as the y conversion's ADC did: V
+            # is dead (every BVC/BVS in the game follows its own BIT, ADC or
+            # DORND), so it is not compared
+            ra, rb = tuple(ra[:3]) + (ra[3] & 0xBF,) + tuple(ra[4:]), tuple(rb[:3]) + (rb[3] & 0xBF,) + tuple(rb[4:])
         if ra != rb:
             bad.append('registers (A, X, Y, P & NVZC, SP): ref %s, build %s' % (
                 tuple('%02X' % v for v in ra), tuple('%02X' % v for v in rb)))

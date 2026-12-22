@@ -14885,21 +14885,30 @@ ENDIF
                         \ and distance z_hi, so we draw it if it's still on
                         \ screen, otherwise we recycle it as a new bit of
                         \ stardust and draw that
+                        \
+                        \ Port: the kill tests and the screen coordinates come
+                        \ from two tables by the signed high byte (STXS and
+                        \ STYS, HAZEL): STXS gives the screen x (X1 + 128, as
+                        \ below), or &FF where |x_hi| >= 120 (kill); STYS the
+                        \ screen y (#Y + 1 - Y1, 1 to 191), &FE where it is off
+                        \ the screen (96 <= |y_hi| < 120), or &FF where
+                        \ |y_hi| >= 120 (kill). KILL1 is reached with C set, as
+                        \ before (CMP #&FF, equal)
 
- LDA SX,Y               \ Set X1 to x_hi, so the new x-coordinate is in
- STA X1                 \ (x_hi x_lo) and the high byte is in X1
+ LDX SX,Y               \ Set X1 to x_hi, and if |x_hi| >= 120 jump to KILL1
+ STX X1                 \ to recycle this particle
+ LDA STXS,X
+ CMP #&FF
+ BEQ KILL1
 
- AND #%01111111         \ If |x_hi| >= 120 then jump to KILL1 to recycle this
- CMP #120               \ particle, as it's gone off the side of the screen,
- BCS KILL1              \ and rejoin at STC1 with the new particle
-
- LDA YY+1               \ Set Y1 and y_hi to the high byte of YY in YY+1, so
- STA SY,Y               \ the new x-coordinate is in (y_hi y_lo) and the high
- STA Y1                 \ byte is in Y1
-
- AND #%01111111         \ If |y_hi| >= 120 then jump to KILL1 to recycle this
- CMP #120               \ particle, as it's gone off the top or bottom of the
- BCS KILL1              \ screen, and rejoin at STC1 with the new particle
+ LDA YY+1               \ Set Y1 and y_hi to the high byte of YY in YY+1, and
+ STA SY,Y               \ if |y_hi| >= 120 jump to KILL1 to recycle this
+ STA Y1                 \ particle
+ TAX
+ LDA STYS,X
+ CMP #&FF
+ BEQ KILL1
+ STA T                  \ (T = the screen y, or &FE)
 
  LDA SZ,Y               \ If z_hi < 16 then jump to KILL1 to recycle this
  CMP #16                \ particle, as it's so close that it's effectively gone
@@ -14909,60 +14918,13 @@ ENDIF
 
 .STC1
 
-                        \ Draw a stardust particle at (X1,Y1) with distance ZZ,
-                        \ i.e. draw the newly moved particle at (x_hi, y_hi)
-                        \ with distance z_hi
-                        \
-                        \ Port: in record mode, PIXEL2 and H_STAR's record-mode
-                        \ body in line (the particle's screen position into
-                        \ the renderer's R_SX, R_SY and R_SS, as H_STAR, or
-                        \ R_SS = 0 off screen, as H_STAROFF), leaving the
-                        \ registers and flags as they leave them
-
- LDA X1                 \ Fetch the x-coordinate offset into A
-
- BPL stm1               \ If the x-coordinate offset is positive, jump to stm1
-                        \ to skip the following negation
-
- EOR #%01111111         \ The x-coordinate offset is negative, so flip all the
- INC A                  \ bits apart from the sign bit and add 1, as PIXEL2
-
-.stm1
-
- EOR #%10000000         \ Set X = X1 + 128
+ LDX X1                 \ X = the screen x
+ LDA STXS,X
  TAX
 
- LDA Y1                 \ Fetch the y-coordinate offset into A
-
- BPL stm3               \ If it is positive, A = |Y1| already, so jump to stm3
-                        \ to do the on-screen check
-
- AND #%01111111         \ Clear the sign bit, so A = |Y1|
-
- CMP #Y                 \ If |Y1| >= #Y then it's off the screen, so record
- BCS stmo               \ that at stmo, as H_STAROFF
-
- EOR #%11111111         \ Negate |Y1| (C is clear), as PIXEL2
- ADC #1
-
- BRA stm2               \ Jump to stm2 to convert it to a screen y-coordinate
-
-.stmo
-
- LDA #0                 \ Off screen: R_SS = 0, as H_STAROFF in record mode,
- STA R_SS,Y             \ with C set
- BRA stmn
-
-.stm3
-
- CMP #Y                 \ If Y1 >= #Y then it's off the screen, so record that
- BCS stmo               \ at stmo
-
-.stm2
-
- STA T                  \ Set A = #Y + 1 - Y1, as PIXEL2
- EOR #%11111111
- ADC #Y+1
+ LDA T                  \ Off the screen (&FE): R_SS = 0 at stmo, with C set,
+ CMP #&FE               \ as H_STAROFF
+ BCS stmo
 
  STA R_SY,Y             \ Record star Y's position for the renderer, as H_STAR
  TXA                    \ does in record mode (R_SS: 2 = a dash, ZZ >= 80, 3 =
@@ -14973,6 +14935,12 @@ ENDIF
  BCS P%+4
  LDA #3
  STA R_SS,Y
+ BRA stmn
+
+.stmo
+
+ LDA #0                 \ Off screen: R_SS = 0, as H_STAROFF in record mode,
+ STA R_SS,Y             \ with C set
 
 .stmn
 

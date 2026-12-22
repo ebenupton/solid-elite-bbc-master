@@ -146,6 +146,48 @@
 
 \ ******************************************************************************
 \
+\       Name: STXS
+\       Type: Variable
+\   Category: Stardust
+\    Summary: Port: STL1's screen x and kill test by x_hi, and screen y, off-screen
+\             and kill tests by y_hi (a page each, after SQTL/SQTH)
+\
+\ ******************************************************************************
+
+.STXS
+
+ FOR I%, 0, 255
+  M% = I% AND 127
+  IF M% >= 120
+   EQUB &FF
+  ELIF I% >= 128
+   EQUB 128 - M%
+  ELSE
+   EQUB 128 + M%
+  ENDIF
+ NEXT
+
+.STYS
+
+ FOR I%, 0, 255
+  M% = I% AND 127
+  IF M% >= 120
+   EQUB &FF
+  ELIF M% >= 96
+   EQUB &FE
+  ELIF I% = 128
+   EQUB 97              \ (-0, as STL1's negation leaves it)
+  ELIF I% > 128
+   EQUB 96 + M%
+  ELSE
+   EQUB 96 - M%
+  ENDIF
+ NEXT
+
+ ASSERT LO(STXS) = 0 AND STYS = STXS + 256
+
+\ ******************************************************************************
+\
 \       Name: XX21
 \       Type: Variable
 \   Category: Drawing ships
