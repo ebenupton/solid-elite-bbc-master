@@ -221,3 +221,20 @@ into `6-harness/agentplay` to run them.
 | `solidspan/fbhash.mjs`, `solidspan/fbcmp.mjs` | Hashes of both screen buffers after every frame, and their comparison between two builds: the pixel check of the kept solid rows. |
 | `solidspan/srec.mjs`, `solidspan/sdump.mjs`, `solidspan/sbound.py`, `solidspan/ssim.py` | Records the spans and buffers of each frame, bounds what keeping uniform spans could save, and replays the records through the kept rows' rules. |
 | `solidspan/kprof.mjs`, `solidspan/kpc.mjs`, `solidspan/szprobe.mjs` | Cycles by label between exact iteration boundaries, cycles by PC in a range, and the recorded ships' z. |
+
+`repro/` holds the input logs of port bugs that elite-agent's sessions found,
+cut short after the divergence. Each replays with the agentplay library's
+`replay.mjs --log repro/<name>.jsonl --out DIR --ref
+4-reference-binaries/sng47/elite-master-sng47.ssd --rsyms
+4-reference-binaries/sng47/symbols.txt --cand DISC --csyms SYMS` (its header
+names the build it was recorded on, which has since changed):
+
+* `ma14-station-energy.jsonl` (95 iterations, `--deadregs`): launch as the
+  `deadly` commander, look back and fire the beam laser at the station. G14
+  of the CPC port's back-port (b5b955c) stored the hit ship's energy into
+  its block at `MA14`, two bytes past the original's `MA14+2`, where a hit
+  on the station (and on a Constrictor or Cougar by a laser other than
+  military) joins: those hits wrote `A` (the type, or the laser power) as
+  the ship's energy, and the station's energy became 2. Found by the
+  back-port's soak (a curious `deadly` career, at iteration 23,619); fixed
+  by `ma14k`, the original's `MA14+2`, past both stores.

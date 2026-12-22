@@ -2750,12 +2750,12 @@ Glue area: &1F00 -&295B ; low pass: &295C -&2F7B  (the font's alignment: 0  byte
      3229   20 32 BC   JSR &BC32
      322C   A5 85      LDA &85
      322E   C9 02      CMP #&02
-     3230   F0 41      BEQ &3273
+     3230   F0 45      BEQ &3277
      3232   C9 1F      CMP #&1F
      3234   90 0A      BCC &3240
      3236   A5 5A      LDA &5A
      3238   C9 17      CMP #&17
-     323A   D0 37      BNE &3273
+     323A   D0 3B      BNE &3277
      323C   46 5A      LSR &5A
      323E   46 5A      LSR &5A
 .BURN
@@ -2787,6 +2787,7 @@ Glue area: &1F00 -&295B ; low pass: &295C -&2F7B  (the font's alignment: 0  byte
      3271   85 BF      STA &BF
      3273   A0 23      LDY #&23
      3275   91 38      STA (&38),Y
+.ma14k
      3277   A5 85      LDA &85
      3279   20 C5 79   JSR &79C5
 .MA8

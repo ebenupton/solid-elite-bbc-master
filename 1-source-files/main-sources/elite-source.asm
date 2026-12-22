@@ -10884,7 +10884,8 @@ ENDIF
 
  LDA TYPE               \ Did we just hit the space station? If so, jump to
  CMP #SST               \ MA14+2 to make the station hostile, skipping the
- BEQ MA14+2             \ following as we can't destroy a space station
+ BEQ ma14k              \ following as we can't destroy a space station (Port:
+                        \ ma14k, past both of MA14's stores of the energy)
 
  CMP #CON               \ If the ship we hit is less than #CON - i.e. it's not
  BCC BURN               \ a Constrictor, Cougar, Dodo station or the Elite logo,
@@ -10894,8 +10895,9 @@ ENDIF
                         \ the ship (i.e. the laser in the current view)
 
  CMP #(Armlas AND 127)  \ If the laser is not a military laser, jump to MA14+2
- BNE MA14+2             \ to skip the following, as only military lasers have
-                        \ any effect on the Constrictor or Cougar
+ BNE ma14k              \ to skip the following, as only military lasers have
+                        \ any effect on the Constrictor or Cougar (Port: ma14k,
+                        \ past both of MA14's stores of the energy)
 
  LSR LAS                \ Divide the laser power of the current view by 4, so
  LSR LAS                \ the damage inflicted on the super-ship is a quarter of
@@ -10954,6 +10956,12 @@ ENDIF
  STA (INF),Y            \ K% gets updated), which MA15 did for every ship: MALW
                         \ has copied INWK back, and only this path changes
                         \ byte #35 after it
+
+.ma14k                  \ Port: the original's MA14+2, where a hit on the
+                        \ station, or on a Constrictor or Cougar by a laser
+                        \ other than military, joins with the energy unchanged
+                        \ (MA14+2 is now the store into INF, which would write
+                        \ A, the type or the laser power, as the energy)
 
  LDA TYPE               \ Call ANGRY to make the target ship or station hostile,
  JSR ANGRY              \ and if this is a ship, wake up its AI and give it a

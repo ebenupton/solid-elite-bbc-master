@@ -1,0 +1,16 @@
+{"header":true,"ref":"4-reference-binaries/sng47/elite-master-sng47.ssd","refSha":"ff424418a659","rsyms":"4-reference-binaries/sng47/symbols.txt","cand":"5-compiled-game-discs/elite-master-sng47.ssd","candSha":"03eb43c94a4c","csyms":"3-assembled-output/symbols.txt","refPatch":"3-assembled-output/sunref.json","refPatchSha":"ccdee251db20","seed":7,"commander":"deadly","mode":"efficient","agentEnv":{},"chaos":null,"startFrame":700,"strict":false,"workarounds":[]}
+{"mark":true,"polls":0,"joys":0,"iter":0,"frame":250}
+{"mark":true,"polls":0,"joys":0,"iter":0,"frame":500}
+{"p":129,"t":"r","s":"TL1","k":[32],"i":0}
+{"mark":true,"polls":194,"joys":0,"iter":0,"frame":750}
+{"p":234,"t":"r","s":"TL1","k":[32],"i":0}
+{"p":309,"t":"r","s":"DOKEY","k":[32],"i":38}
+{"mark":true,"polls":320,"joys":0,"iter":47,"frame":1000}
+{"p":356,"t":"r","s":"DOKEY","k":[113],"i":84}
+{"p":357,"t":"r","s":"DOKEY","k":[113],"i":85}
+{"p":358,"t":"r","s":"DOKEY","k":[113],"i":86}
+{"p":359,"t":"r","s":"DOKEY","k":[113],"i":87}
+{"p":366,"t":"r","s":"DOKEY","k":[65],"i":94}
+{"mark":true,"polls":367,"joys":0,"iter":94,"frame":1250}
+{"p":367,"t":"r","s":"DOKEY","k":[65],"i":95}
+{"end":true,"iter":95,"polls":368,"joys":0,"frames":1257}
