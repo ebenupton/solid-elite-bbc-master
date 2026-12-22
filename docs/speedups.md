@@ -176,20 +176,26 @@ the code included). Bytes: + spent, - freed, by region; the rate is cycles saved
 | grind (hot pass): shpcol, scacol and UNIV are in HAZEL | 111414 | 22 | -98 main RAM to &4000, +98 HAZEL | - |
 | D2: r_dmb's row loop ends on a sentinel | 111350 | 64 | +25 bank 5 disc window | 2.5 |
 | F3: F_FRAME keeps 14 fewer zero-page bytes | 111137 | 213 | -140 bank 6 | - |
+| grind (HAZEL, for S8): RUPLA, RUGAL and RUTOK are in the cold pass again | 111139 | -1 | -696 HAZEL, +696 bank 7 | - |
+| S8: STL1's kill tests and screen coordinates from two tables | 111078 | 60 | -19 main RAM to &4000, +512 HAZEL | 0.1 |
+| grind (bank 5 disc window, for D2b/D3): The kept rows' bank 5 part is in the shared region | 111075 | 3 | -108 bank 5 disc window, +108 bank 5 shared | - |
+| D2 (its second part): r_dmb: r_dpe's head in line | 111005 | 71 | +39 bank 5 disc window | 1.8 |
+| D3: A row whose right end alone moved: r_dpr | 110777 | 227 | +61 bank 5 disc window, +89 bank 5 shared | 1.5 |
+| S11: KILL1's three DORNDs in line | 110717 | 61 | +48 main RAM to &4000 | 1.3 |
 
-Over the back-port the gate's run went from 120,599 to 111,131 cycles per flight iteration (16.58 to 18.00 it/s;
+Over the back-port the gate's run went from 120,599 to 110,717 cycles per flight iteration (16.58 to 18.06 it/s;
 SNG47 15.43), the gate passing on the series' tip. Free bytes before and after:
 
 | Region | Before | After |
 |---|---:|---:|
-| main RAM, the hot pass's first container (to `&4000`) | 86 | 150 |
+| main RAM, the hot pass's first container (to `&4000`) | 86 | 121 |
 | main RAM, the hot pass's second container (from `&7400`) | 3 | 70 |
 | bank 4 | 156 | 22 |
-| HAZEL | 1,223 | 267 |
+| HAZEL | 1,223 | 451 |
 | below `CODE%` (to the shared workspace's last variable) | 30 | 70 |
-| bank 5, the disc window | 14 | 5 |
-| bank 5, the shared region (its end, and below the per-x tables) | 266 | 237 |
-| bank 7 (after the meridian window) | 1,251 | 779 |
+| bank 5, the disc window | 14 | 13 |
+| bank 5, the shared region (its end, and below the per-x tables) | 266 | 104 |
+| bank 7 (after the meridian window) | 1,251 | 83 |
 | ANDY | 30 | 30 |
 | bank 6 | 937 | 878 |
 
