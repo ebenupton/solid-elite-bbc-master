@@ -148,6 +148,8 @@ INCLUDE "1-source-files/main-sources/gfx-raster.asm"   \ ...), then the disc win
 ASSERT P = R_CT          \ (f_dots keeps R_CT, FMLTU's P, for F_PDOT)
 INCLUDE "1-source-files/main-sources/gfx-raster_disc2.asm"   \ the second disc (R_DISC2: run with the disc
                                \ window paged in, from R_DISCROWS)
+INCLUDE "1-source-files/main-sources/gfx-raster_kept.asm"   \ kept solid rows: bank 5's part (here, in
+                               \ the shared region, to leave the disc window its room)
 INCLUDE "1-source-files/main-sources/gfx-raster_init.asm"    \ R_INIT (run once)
 ASSERT P% <= R_S2R1            \ (buffer 1's spans' right ends follow it)
 .B5_END
@@ -165,7 +167,6 @@ ORG R_S2L0 + 192        \ between the second disc's left ends (free)
 ASSERT B5_GAP2 <= R_S2L1
 ORG &8000
 INCLUDE "1-source-files/main-sources/gfx-raster_disc.asm"
-INCLUDE "1-source-files/main-sources/gfx-raster_kept.asm"   \ kept solid rows: bank 5's part
 
 .B5LO_END
 ASSERT B5LO_END <= R_S2R0 AND R_S2R0 + 192 <= &9000   \ (buffer 0's spans' right

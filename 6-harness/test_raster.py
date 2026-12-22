@@ -120,7 +120,7 @@ MERID_GAME = ''.join('%s = &%04X\n' % kv for kv in MG.items())
 # gfx-kept7.asm)
 CAPS7 = os.path.join(MS, 'gfx-planet7.asm')
 CAPS = os.path.exists(CAPS7)
-# the kept solid rows (gfx-raster_kept.asm in the disc window, gfx-kept7.asm in
+# the kept solid rows (gfx-raster_kept.asm in bank 5's shared region, gfx-kept7.asm in
 # bank 7 after the meridian window): their variables (in the glue area in the
 # game; KF is in the shared workspace, as in the game) and the glue area's
 # thunk from the polygon window to bank 7 and k_setbuf7 (gfx-tramp.asm's),
@@ -203,6 +203,8 @@ def assemble(org):
             f.write('CLEAR &8000, &C000\nORG &9000\nINCLUDE "%s"\n' % tr.SRC)
             if HASD2:
                 f.write('INCLUDE "%s"\n' % DISC2)
+                if KEPT:        # (the kept rows' bank 5 part: in the shared region, as elite-gfx.asm has it)
+                    f.write('INCLUDE "%s"\n' % os.path.join(MS, 'gfx-raster_kept.asm'))
                 if os.path.exists(INIT5):
                     f.write('INCLUDE "%s"\n' % INIT5)
                 f.write('.t_b5end\n')
@@ -215,7 +217,7 @@ def assemble(org):
                     f.write('INCLUDE "%s"\n' % LINE5)
                 f.write('.t_b5end\n')
             f.write('ORG &8000\nINCLUDE "%s"\n' % os.path.join(MS, 'gfx-raster_disc.asm'))
-            if KEPT:
+            if KEPT and not HASD2:
                 f.write('INCLUDE "%s"\n' % os.path.join(MS, 'gfx-raster_kept.asm'))
             f.write('SAVE "r.bin", &8000, t_b5end\n')
             f.write('CLEAR &8000, &9000\nORG &8000\nINCLUDE "%s"\n' % os.path.join(MS, 'gfx-raster_poly.asm'))

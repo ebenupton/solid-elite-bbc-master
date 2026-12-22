@@ -1,6 +1,7 @@
 \ ============================================================================
 \ raster_kept.asm -- kept solid rows (docs/renderer.md), bank 5's part:
-\ in the disc window (ROMSEL 5), after raster_disc.asm.  The polygons' part,
+\ in bank 5's shared region (ROMSEL 5), after raster_disc2.asm (it was in the
+\ disc window, after raster_disc.asm, until that needed the room).  The polygons' part,
 \ k_pre and k_settle, is in bank 7 (gfx-kept7.asm); the repair's part is in
 \ r7_crep and r7_rowrep (raster_disc.asm).
 \
