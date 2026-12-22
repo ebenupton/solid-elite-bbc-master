@@ -28,6 +28,7 @@
 
  INCLUDE "1-source-files/main-sources/gfx-gvars.asm"            \ the renderer's glue: shared variables,
  INCLUDE "1-source-files/main-sources/gfx-tramp.asm"            \ the trampolines into the rasteriser,
+ INCLUDE "1-source-files/main-sources/gfx-raster_init.asm"      \ R_INIT, the rasteriser's set-up (run once, from T_INIT)
  INCLUDE "1-source-files/main-sources/gfx-gluehooks.asm"         \ the text map's and the IRQ's hooks
 
 

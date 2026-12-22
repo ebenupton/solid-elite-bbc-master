@@ -1,17 +1,18 @@
 \ ============================================================================
 \ raster_init.asm -- R_INIT, the rasteriser's set-up, run once (T_INIT, from
-\ F_INIT), in the shared region for room (after gfx-raster_disc2.asm:
-\ elite-gfx.asm).
+\ F_INIT, with the rasteriser's bank paged in), in the glue area (elite-glue.asm,
+\ after the trampolines: main RAM below &3000, seen with any bank paged), so
+\ that bank 5 keeps its room.
 \ ============================================================================
 .R_INIT
 {
-  LDA #1
-  STA R_CL
-  STA R_CT
+  LDA #1                  \ (the clip window's zero page addresses as numbers:
+  STA &0A                 \ assembled before gfx-raster.asm defines R_CL .. R_CB,
+  STA &0C                 \ asserted in elite-gfx.asm)
   LDA #254
-  STA R_CR
+  STA &0B
   LDA #191
-  STA R_CB
+  STA &0D
   LDA #&FF
   STA R_SCOL
   STA R_NDT
@@ -24,8 +25,8 @@
   LDA #1                  \ buffer 1's state, then buffer 0's (each R_SETBUF
 .ib                       \ patching, as R_PRBUF starts as 0), ending with 0
   PHA
-  JSR R_SETBUF
-  JSR R_RESETBUF
+  JSR R_SETBUF            \ bankcheck: ok (T_INIT pages bank 5 in)
+  JSR R_RESETBUF          \ bankcheck: ok
   PLA
   DEC A
   BPL ib

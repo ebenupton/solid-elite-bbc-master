@@ -146,11 +146,11 @@ CLEAR &8000, &C000      \ bank 5: the shared region from &9000 (the per-x tables
 ORG &9000               \ the row runs, the boundary arrays, the stars, the lens
 INCLUDE "1-source-files/main-sources/gfx-raster.asm"   \ ...), then the disc window at &8000
 ASSERT P = R_CT          \ (f_dots keeps R_CT, FMLTU's P, for F_PDOT)
+ASSERT R_CL = &0A AND R_CR = &0B AND R_CT = &0C AND R_CB = &0D   \ (R_INIT, in the glue area, writes them by number)
 INCLUDE "1-source-files/main-sources/gfx-raster_disc2.asm"   \ the second disc (R_DISC2: run with the disc
                                \ window paged in, from R_DISCROWS)
 INCLUDE "1-source-files/main-sources/gfx-raster_kept.asm"   \ kept solid rows: bank 5's part (here, in
                                \ the shared region, to leave the disc window its room)
-INCLUDE "1-source-files/main-sources/gfx-raster_init.asm"    \ R_INIT (run once)
 ASSERT P% <= R_S2R1            \ (buffer 1's spans' right ends follow it)
 .B5_END
 ASSERT B5_END <= &C000
