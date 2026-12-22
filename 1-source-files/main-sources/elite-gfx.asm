@@ -149,6 +149,7 @@ ASSERT P = R_CT          \ (f_dots keeps R_CT, FMLTU's P, for F_PDOT)
 ASSERT R_CL = &0A AND R_CR = &0B AND R_CT = &0C AND R_CB = &0D   \ (R_INIT, in the glue area, writes them by number)
 INCLUDE "1-source-files/main-sources/gfx-raster_disc2.asm"   \ the second disc (R_DISC2: run with the disc
                                \ window paged in, from R_DISCROWS)
+INCLUDE "1-source-files/main-sources/gfx-raster_swk.asm"    \ black strips (r_swk)
 INCLUDE "1-source-files/main-sources/gfx-raster_kept.asm"   \ kept solid rows: bank 5's part (here, in
                                \ the shared region, to leave the disc window its room)
 ASSERT P% <= R_S2R1            \ (buffer 1's spans' right ends follow it)
@@ -162,7 +163,8 @@ INCLUDE "1-source-files/main-sources/gfx-raster_reset.asm"   \ R_RESETBUF
 ASSERT B5_GAP <= R_S2L0       \ (the second disc's spans' left ends follow it)
 ASSERT R_S2L1 + 192 <= r_tables AND R_S2R1 + 192 <= &C000 AND R_S2L0 + 192 <= R_S2L1
 ASSERT LO(R_S2L0) = LO(R_S2L1) AND LO(R_S2R0) = LO(R_S2R1) AND LO(R_S2L0) <= &40 AND LO(R_S2R0) <= &40
-ORG R_S2L0 + 192        \ between the second disc's left ends (free)
+ORG R_S2L0 + 192        \ between the second disc's left ends: r_swk's
+INCLUDE "1-source-files/main-sources/gfx-raster_swkb.asm"   \ right-half cases
 .B5_GAP2
 ASSERT B5_GAP2 <= R_S2L1
 ORG &8000

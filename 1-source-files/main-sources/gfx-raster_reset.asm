@@ -104,8 +104,7 @@ ASSERT HI(R_DIRTYR1) = HI(R_DIRTYL1) + 1 AND HI(R_DISCR1) = HI(R_DIRTYL1) + 2 AN
   TYA
   TAX
   LDY RZ_T1
-  STZ RZ_COL
-  JSR r_sw+2              \ (past r_sw's STA RZ_COL: black)
+  JSR r_swk               \ (black)
   BRA j
 }
 

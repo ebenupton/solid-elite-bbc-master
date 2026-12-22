@@ -618,6 +618,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
 \ (The right half's code is before the entry, for BMI hx's range.)
 {
 .cross
+.^r_swx
   STY R_XR                \ X in columns 0..31, Y in 32..63: r_spc
   LDA RZ_PA+1             \ (the row's run page)
   LSR A
@@ -668,6 +669,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA (RZ_PB),Y
   RTS
 .run                      \ A = the entry in the row's run
+.^r_swr
   STA r_swj+1
   TYA                     \ Y = 8 cl + line (8 (cl - 32) + line on the right)
   ORA RZ_PA
@@ -730,6 +732,15 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA (RZ_PA),Y
   RTS
 }
+.r_swkob                  \ r_swk's one byte, columns 32..63 (gfx-raster_swk.asm):
+  LDY r_xo,X              \ pixels X .. Y black, the rest kept
+  LDA r_lm,X
+  LDX RZ_SA
+  AND r_rm,X
+  EOR #&FF
+  AND (RZ_PB),Y
+  STA (RZ_PB),Y
+  RTS
 
 
 
@@ -1199,8 +1210,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   TAX
   AND #&FC
   STA r_wmin
-  STZ RZ_COL              \ (black)
-  JSR r_sw+2              \ past r_sw's STA RZ_COL
+  JSR r_swk               \ (black: gfx-raster_disc2.asm)
 .right                    \ (r_wmin and R_WR already set by the left end's strip)
   LDA RZ_T3
   CMP RZ_T1
@@ -1211,8 +1221,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   TAX
 .rshr2                    \ (entered here from .rqs1 with X = nR+1 or oL)
   LDY RZ_T1
-  STZ RZ_COL
-  JSR r_sw+2              \ past r_sw's STA RZ_COL (black)
+  JSR r_swk               \ (black)
   LDX RZ_Y
   LDA RZ_T1               \ R_WR: the bytes written
   ORA #3
