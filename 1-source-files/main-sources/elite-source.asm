@@ -2074,6 +2074,10 @@ ENDIF
 .dX1    SKIP 1          \ the dot's x-coordinate (SCAN, DOT)
 .dlen   SKIP 1          \ SCAN: the stick's length (signed)
 .dstab  SKIP 8          \ SCAN: the stick's byte for each line of a row
+.pV     SKIP 1          \ MVEIT: bit 7 set if its blip was shown at MV30, at
+.pX     SKIP 1          \ (pX, pY1, pY2): SCANP's dX1, Y1, Y2
+.pY1    SKIP 1
+.pY2    SKIP 1
 
                         \ Port: the sun while the space station holds its slot
                         \ (SUNUP, SUNSC, SUNBK, SUNLAU)
@@ -3517,68 +3521,38 @@ ENDIF
 \
 \ ******************************************************************************
 
+.SCANO                  \ Port: draw the blip MVEIT's first SCANP noted (pX,
+ LDA pX                 \ pY1, pY2: the ship as it was), so erasing it
+ STA dX1
+ AND #%11111110
+ STA X1
+ LDA pY1
+ STA Y1
+ LDA pY2
+ STA Y2
+ LDX TYPE
+ LDA scacol,X
+ STA COL
+ BRA SCAND
+
+.SCANS                  \ Port: MVEIT's blip unchanged: no drawing, but return
+ LDA Y1                 \ as SCAN would (Y from the stick's direction, C, X, A)
+ SEC
+ SBC Y2
+ BMI P%+7
+ BNE P%+8
+ JMP scnz
+ JMP scnd9
+ JMP scnu9
+
 .scr1
  RTS
 
 .SCAN
- LDA INWK+31            \ not if it isn't shown on the scanner
- AND #%00010000
- BEQ scr1
- LDX TYPE               \ or is the planet or sun
- BMI scr1
- LDA scacol,X           \ COL = Master's scanner colour, as it leaves it
- STA COL
- LDA INWK+1             \ or is out of range
- ORA INWK+4
- ORA INWK+7
- AND #%11000000
- BNE scr1
+ JSR SCANP              \ the blip's place (dX1, X1, Y1, Y2, COL), C set if
+ BCS scr1               \ the ship isn't shown on the scanner
 
- LDA INWK+1             \ dX1 = 125 + x_hi, and X1 = that rounded to even, as
- CLC                    \ Master (the dot is drawn at dX1)
- LDX INWK+2
- BPL scn2
- EOR #%11111111
- ADC #1
- CLC
-.scn2
- ADC #125
- STA dX1
- AND #%11111110
- STA X1
-
- LDA INWK+7             \ Y2 = 220 - z_hi / 4: the stick's base, as Master
- LSR A
- LSR A
- CLC
- LDY INWK+8
- BPL scn3
- EOR #%11111111
- SEC
-.scn3
- ADC #35
- EOR #%11111111
- STA Y2
-
- LDA INWK+4             \ Y1 = Y2 - y_hi / 2, clipped to 194..246, as Master
- LSR A
- CLC
- LDY INWK+5
- BMI scn4
- EOR #%11111111
- SEC
-.scn4
- ADC Y2
- BPL scn5
- CMP #194
- BCS P%+4
- LDA #194
- CMP #247
- BCC P%+4
-.scn5
- LDA #246
- STA Y1
-
+.SCAND
  LDA #4                 \ Shadow RAM at &3000-&7FFF (the dashboard)
  TSB VIA+&34
 
@@ -3676,6 +3650,7 @@ ENDIF
  STA (SC),Y
  INX
  BNE scndn
+.scnd9
  LDA Y2                 \ Y = (Y2 + 1) AND 7, C clear, as Master after a
  INC A                  \ downward stick (its loop's last INY)
  AND #7
@@ -17215,6 +17190,90 @@ ENDIF
 
 \ ******************************************************************************
 \
+\       Name: SCANP
+\       Type: Subroutine
+\   Category: Dashboard
+\    Summary: The current ship's place on the scanner, for SCAN and MVEIT
+\
+\ ------------------------------------------------------------------------------
+\
+\ Port: SCAN's first part (SCAN is ACCCON X code, in bank 4), shared with
+\ MVEIT, which notes the blip as it was at MV30 and, at MV5, draws nothing if it
+\ is unchanged, rather than erasing it and drawing it again)
+\
+\ Returns C set if the ship isn't shown on the scanner, else C clear and dX1,
+\ X1, Y1, Y2 and COL set as SCAN's
+\
+\ ******************************************************************************
+
+.scp1
+ SEC
+ RTS
+
+.SCANP
+ LDA INWK+31            \ not if it isn't shown on the scanner
+ AND #%00010000
+ BEQ scp1
+ LDX TYPE               \ or is the planet or sun
+ BMI scp1
+ LDA scacol,X           \ COL = Master's scanner colour, as it leaves it
+ STA COL
+ LDA INWK+1             \ or is out of range
+ ORA INWK+4
+ ORA INWK+7
+ AND #%11000000
+ BNE scp1
+
+ LDA INWK+1             \ dX1 = 125 + x_hi, and X1 = that rounded to even, as
+ CLC                    \ Master (the dot is drawn at dX1)
+ LDX INWK+2
+ BPL scn2
+ EOR #%11111111
+ ADC #1
+ CLC
+.scn2
+ ADC #125
+ STA dX1
+ AND #%11111110
+ STA X1
+
+ LDA INWK+7             \ Y2 = 220 - z_hi / 4: the stick's base, as Master
+ LSR A
+ LSR A
+ CLC
+ LDY INWK+8
+ BPL scn3
+ EOR #%11111111
+ SEC
+.scn3
+ ADC #35
+ EOR #%11111111
+ STA Y2
+
+ LDA INWK+4             \ Y1 = Y2 - y_hi / 2, clipped to 194..246, as Master
+ LSR A
+ CLC
+ LDY INWK+5
+ BMI scn4
+ EOR #%11111111
+ SEC
+.scn4
+ ADC Y2
+ BPL scn5
+ CMP #194
+ BCS P%+4
+ LDA #194
+ CMP #247
+ BCC P%+4
+.scn5
+ LDA #246
+ STA Y1
+
+ CLC
+ RTS
+
+\ ******************************************************************************
+\
 \       Name: FEED
 \       Type: Subroutine
 \   Category: Text
@@ -22978,6 +23037,180 @@ ENDIF
 .DV4s8
  SBC Q
  BRA DV4r8
+
+\ ******************************************************************************
+\
+\       Name: RDKEY
+\       Type: Subroutine
+\   Category: Keyboard
+\    Summary: Scan the keyboard for key presses and update the key logger
+\
+\ ------------------------------------------------------------------------------
+\
+\ Scan the keyboard, starting with internal key number 16 ("Q") and working
+\ through the set of internal key numbers, returning the resulting key press in
+\ ASCII. The key logger is also updated.
+\
+\ This routine is effectively the same as OSBYTE 122, though the OSBYTE call
+\ preserves A, unlike this routine.
+\
+\ ------------------------------------------------------------------------------
+\
+\ Returns:
+\
+\   X                   If a key is being pressed, X contains the ASCII code
+\                       of the key pressed, otherwise it contains 0
+\
+\   A                   Contains the same as X
+\
+\   Y                   Y is preserved
+\
+\ ------------------------------------------------------------------------------
+\
+\ Other entry points:
+\
+\   RDKEY-1             Only scan the keyboard for valid BCD key numbers
+\
+\ ******************************************************************************
+
+ SED                    \ Set the D flag to enter decimal mode. Because
+                        \ internal key numbers are all valid BCD (Binary Coded
+                        \ Decimal) numbers, setting this flag ensures we only
+                        \ loop through valid key numbers
+
+.RDKEY
+
+ TYA                    \ Store Y on the stack so we can retrieve it later
+ PHA
+
+ JSR FILLKL             \ Call FILLKL to scan the keyboard, update the key
+                        \ logger and return any non-logger key presses in X
+
+ PLA                    \ Retrieve the value of Y we stored above
+ TAY
+
+ LDA TRTB%,X            \ Fetch the internal key number for the key pressed
+
+ STA KL                 \ Store the key pressed in KL
+
+ TAX                    \ Copy the key value into X
+
+ RTS                    \ Return from the subroutine
+
+\ ******************************************************************************
+\
+\       Name: SFRMIS
+\       Type: Subroutine
+\   Category: Tactics
+\    Summary: Add an enemy missile to our local bubble of universe
+\
+\ ------------------------------------------------------------------------------
+\
+\ An enemy has fired a missile, so add the missile to our universe if there is
+\ room, and if there is, make the appropriate warnings and noises.
+\
+\ ******************************************************************************
+
+.SFRMIS
+
+ LDX #MSL               \ Set X to the ship type of a missile, and call SFS1-2
+ JSR SFS1-2             \ to add a missile to our universe that has AI (bit 7
+                        \ set), is hostile (bit 6 set) and has been launched
+                        \ (bit 0 clear); the target slot number is set to 31,
+                        \ but this is ignored as the hostile flags means we
+                        \ are the target
+
+ BCS P%+3               \ The C flag will be set if the call to SFS1-2 was a
+ RTS                    \ success, so if it's clear, return from the
+                        \ subroutine (Port: the original branches to an RTS
+                        \ elsewhere)
+
+ LDA #120               \ Print recursive token 120 ("INCOMING MISSILE") as an
+ JSR MESS               \ in-flight message
+
+ LDY #solaun            \ Call the NOISE routine with Y = 8 to make the sound
+ JMP NOISE              \ of the missile being launched and return from the
+                        \ subroutine using a tail call
+
+\ ******************************************************************************
+\
+\       Name: EXNO2
+\       Type: Subroutine
+\   Category: Status
+\    Summary: Process us making a kill
+\  Deep dive: Combat rank
+\
+\ ------------------------------------------------------------------------------
+\
+\ We have killed a ship, so increase the kill tally, displaying an iconic
+\ message of encouragement if the kill total is a multiple of 256, and then
+\ make a nearby explosion sound.
+\
+\ ------------------------------------------------------------------------------
+\
+\ Arguments:
+\
+\   X                   The type of the ship that was killed
+\
+\ ******************************************************************************
+
+.EXNO2
+
+ LDA TALLYL             \ We now add the fractional kill count to our tally,
+ CLC                    \ starting with the fractional bytes:
+ ADC KWL%-1,X           \
+ STA TALLYL             \   TALLYL = TALLYL + fractional kill count
+                        \
+                        \ where the fractional kill count is taken from the
+                        \ KWL% table, according to the ship's type (we look up
+                        \ the X-1-th value from KWL% because ship types start
+                        \ at 1 rather than 0)
+
+ LDA TALLY              \ And then we add the low byte of TALLY(1 0):
+ ADC KWH%-1,X           \
+ STA TALLY              \   TALLY = TALLY + carry + integer kill count
+                        \
+                        \ where the integer kill count is taken from the KWH%
+                        \ table in the same way
+
+ BCC davidscockup       \ If there is no carry, jump to davidscockup to skip the
+                        \ following three instructions, as we have not earned
+                        \ a "RIGHT ON COMMANDER!" message
+
+ INC TALLY+1            \ Increment the high byte of the kill count in TALLY
+
+ LDA #101               \ The kill total is a multiple of 256, so it's time
+ JSR MESS               \ for a pat on the back, so print recursive token 101
+                        \ ("RIGHT ON COMMANDER!") as an in-flight message
+
+.davidscockup
+
+                        \ Fall through into EXNO3 to make the sound of a
+                        \ ship exploding
+
+\ ******************************************************************************
+\
+\       Name: EXNO3
+\       Type: Subroutine
+\   Category: Sound
+\    Summary: Make an explosion sound
+\
+\ ------------------------------------------------------------------------------
+\
+\ Make the sound of death in the cold, hard vacuum of space. Apparently, in
+\ Elite space, everyone can hear you scream.
+\
+\ This routine also makes the sound of a destroyed cargo canister if we don't
+\ get scooping right, the sound of us colliding with another ship, and the sound
+\ of us being hit with depleted shields. It is not a good sound to hear.
+\
+\ ******************************************************************************
+
+.EXNO3
+
+ LDY #soexpl            \ Call the NOISE routine with Y = 4 to make the sound of
+ JMP NOISE              \ an explosion and return from the subroutine using a
+                        \ tail call
 
 \ ******************************************************************************
 \
@@ -47685,8 +47918,10 @@ ENDMACRO
 .MV3
 
  LDX TYPE               \ If the type of the ship we are moving is positive,
- BPL P%+5               \ i.e. it is not a planet (types 128 and 130) or sun
+ BPL P%+8               \ i.e. it is not a planet (types 128 and 130) or sun
                         \ (type 129), then skip the following instruction
+
+ STZ pV                 \ Port: no blip noted (MV40 ends at MV45, then MV5)
 
  JMP MV40               \ This item is the planet or sun, so jump to MV40 to
                         \ move it, which ends by jumping back into this routine
@@ -47731,7 +47966,20 @@ ENDMACRO
 
 .MV30
 
- JSR SCAN               \ Draw the ship on the scanner, which has the effect of
+ JSR SCANP              \ Port: note the ship's blip (pV = &FF if it is shown:
+ LDA #0                 \ pX, pY1, pY2), rather than erasing it now: MV5 erases
+ BCS mv30n              \ it and draws the new one only if they differ (MVD1
+ LDA dX1                \ erases it)
+ STA pX
+ LDA Y1
+ STA pY1
+ LDA Y2
+ STA pY2
+ LDA #&FF
+.mv30n
+ STA pV
+
+\JSR SCAN               \ Draw the ship on the scanner, which has the effect of
                         \ removing it as it hasn't yet moved
 
 \ ******************************************************************************
@@ -48297,10 +48545,35 @@ ENDMACRO
  ORA #%00010000
  STA INWK+31
 
+ BIT pV                 \ Port: no blip noted at MV30: draw the new one
+ BMI P%+5
+ JMP SCAN
+
+ JSR SCANP              \ The new blip: if it is shown and in the same place
+ BCS mv5d               \ as MV30's, leave the scanner alone (SCANS returns as
+ LDA dX1                \ SCAN would)
+ CMP pX
+ BNE mv5d
+ LDA Y1
+ CMP pY1
+ BNE mv5d
+ LDA Y2
+ CMP pY2
+ BNE mv5d
+ JMP SCANS
+
+.mv5d
+
+ JSR SCANO              \ Otherwise erase the old blip and draw the new one
+
  JMP SCAN               \ Display the ship on the scanner, returning from the
                         \ subroutine using a tail call
 
 .MVD1
+
+ BIT pV                 \ Port: erase the blip MV30 noted, if any
+ BPL P%+5
+ JSR SCANO
 
  LDA INWK+31            \ Clear bit 4 to hide the ship on the scanner
  AND #%11101111
@@ -50284,65 +50557,6 @@ ENDIF
 
 \ ******************************************************************************
 \
-\       Name: RDKEY
-\       Type: Subroutine
-\   Category: Keyboard
-\    Summary: Scan the keyboard for key presses and update the key logger
-\
-\ ------------------------------------------------------------------------------
-\
-\ Scan the keyboard, starting with internal key number 16 ("Q") and working
-\ through the set of internal key numbers, returning the resulting key press in
-\ ASCII. The key logger is also updated.
-\
-\ This routine is effectively the same as OSBYTE 122, though the OSBYTE call
-\ preserves A, unlike this routine.
-\
-\ ------------------------------------------------------------------------------
-\
-\ Returns:
-\
-\   X                   If a key is being pressed, X contains the ASCII code
-\                       of the key pressed, otherwise it contains 0
-\
-\   A                   Contains the same as X
-\
-\   Y                   Y is preserved
-\
-\ ------------------------------------------------------------------------------
-\
-\ Other entry points:
-\
-\   RDKEY-1             Only scan the keyboard for valid BCD key numbers
-\
-\ ******************************************************************************
-
- SED                    \ Set the D flag to enter decimal mode. Because
-                        \ internal key numbers are all valid BCD (Binary Coded
-                        \ Decimal) numbers, setting this flag ensures we only
-                        \ loop through valid key numbers
-
-.RDKEY
-
- TYA                    \ Store Y on the stack so we can retrieve it later
- PHA
-
- JSR FILLKL             \ Call FILLKL to scan the keyboard, update the key
-                        \ logger and return any non-logger key presses in X
-
- PLA                    \ Retrieve the value of Y we stored above
- TAY
-
- LDA TRTB%,X            \ Fetch the internal key number for the key pressed
-
- STA KL                 \ Store the key pressed in KL
-
- TAX                    \ Copy the key value into X
-
- RTS                    \ Return from the subroutine
-
-\ ******************************************************************************
-\
 \       Name: RDFIRE
 \       Type: Subroutine
 \   Category: Keyboard
@@ -50753,121 +50967,6 @@ ENDIF
 
  JMP ECBLB              \ Update the E.C.M. indicator bulb on the dashboard and
                         \ return from the subroutine using a tail call
-
-\ ******************************************************************************
-\
-\       Name: SFRMIS
-\       Type: Subroutine
-\   Category: Tactics
-\    Summary: Add an enemy missile to our local bubble of universe
-\
-\ ------------------------------------------------------------------------------
-\
-\ An enemy has fired a missile, so add the missile to our universe if there is
-\ room, and if there is, make the appropriate warnings and noises.
-\
-\ ******************************************************************************
-
-.SFRMIS
-
- LDX #MSL               \ Set X to the ship type of a missile, and call SFS1-2
- JSR SFS1-2             \ to add a missile to our universe that has AI (bit 7
-                        \ set), is hostile (bit 6 set) and has been launched
-                        \ (bit 0 clear); the target slot number is set to 31,
-                        \ but this is ignored as the hostile flags means we
-                        \ are the target
-
- BCS P%+3               \ The C flag will be set if the call to SFS1-2 was a
- RTS                    \ success, so if it's clear, return from the
-                        \ subroutine (Port: the original branches to an RTS
-                        \ elsewhere)
-
- LDA #120               \ Print recursive token 120 ("INCOMING MISSILE") as an
- JSR MESS               \ in-flight message
-
- LDY #solaun            \ Call the NOISE routine with Y = 8 to make the sound
- JMP NOISE              \ of the missile being launched and return from the
-                        \ subroutine using a tail call
-
-\ ******************************************************************************
-\
-\       Name: EXNO2
-\       Type: Subroutine
-\   Category: Status
-\    Summary: Process us making a kill
-\  Deep dive: Combat rank
-\
-\ ------------------------------------------------------------------------------
-\
-\ We have killed a ship, so increase the kill tally, displaying an iconic
-\ message of encouragement if the kill total is a multiple of 256, and then
-\ make a nearby explosion sound.
-\
-\ ------------------------------------------------------------------------------
-\
-\ Arguments:
-\
-\   X                   The type of the ship that was killed
-\
-\ ******************************************************************************
-
-.EXNO2
-
- LDA TALLYL             \ We now add the fractional kill count to our tally,
- CLC                    \ starting with the fractional bytes:
- ADC KWL%-1,X           \
- STA TALLYL             \   TALLYL = TALLYL + fractional kill count
-                        \
-                        \ where the fractional kill count is taken from the
-                        \ KWL% table, according to the ship's type (we look up
-                        \ the X-1-th value from KWL% because ship types start
-                        \ at 1 rather than 0)
-
- LDA TALLY              \ And then we add the low byte of TALLY(1 0):
- ADC KWH%-1,X           \
- STA TALLY              \   TALLY = TALLY + carry + integer kill count
-                        \
-                        \ where the integer kill count is taken from the KWH%
-                        \ table in the same way
-
- BCC davidscockup       \ If there is no carry, jump to davidscockup to skip the
-                        \ following three instructions, as we have not earned
-                        \ a "RIGHT ON COMMANDER!" message
-
- INC TALLY+1            \ Increment the high byte of the kill count in TALLY
-
- LDA #101               \ The kill total is a multiple of 256, so it's time
- JSR MESS               \ for a pat on the back, so print recursive token 101
-                        \ ("RIGHT ON COMMANDER!") as an in-flight message
-
-.davidscockup
-
-                        \ Fall through into EXNO3 to make the sound of a
-                        \ ship exploding
-
-\ ******************************************************************************
-\
-\       Name: EXNO3
-\       Type: Subroutine
-\   Category: Sound
-\    Summary: Make an explosion sound
-\
-\ ------------------------------------------------------------------------------
-\
-\ Make the sound of death in the cold, hard vacuum of space. Apparently, in
-\ Elite space, everyone can hear you scream.
-\
-\ This routine also makes the sound of a destroyed cargo canister if we don't
-\ get scooping right, the sound of us colliding with another ship, and the sound
-\ of us being hit with depleted shields. It is not a good sound to hear.
-\
-\ ******************************************************************************
-
-.EXNO3
-
- LDY #soexpl            \ Call the NOISE routine with Y = 4 to make the sound of
- JMP NOISE              \ an explosion and return from the subroutine using a
-                        \ tail call
 
 \ ******************************************************************************
 \

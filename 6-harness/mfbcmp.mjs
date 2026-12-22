@@ -3,7 +3,7 @@
 // (a renderer optimisation must draw exactly the same pixels).
 //
 // node 6-harness/mfbcmp.mjs --out file.json [--disc d] [--syms s] [--iters N]
-//                         [--every K] [--seedfile f] [--frames] [--mask r,c0,c1] [--views]
+//                         [--every K] [--seedfile f] [--frames] [--mask r,c0,c1] [--views] [--dash]
 // node 6-harness/mfbcmp.mjs --cmp a.json b.json
 //
 // At the end of each K-th iteration's frame (hframe's return from G_FRAME),
@@ -16,6 +16,8 @@
 // main-loop iteration, the title, the briefing, the hangar, the death
 // screen), keyed "iteration.n" (n: the call within the iteration); --every
 // is then ignored.
+// --dash: hashes shadow RAM's &7000-&7FFF instead (the dashboard, character
+// rows 24 to 31: the scanner, the dials), at the same points.
 // --dump N also writes iteration N's two buffers (main RAM's, then shadow RAM's
 // &4000-&6FFF) to <out>.N.raw, and bank 6 to <out>.N.b6, to see where two
 // builds differ.
@@ -45,7 +47,8 @@ const res = {}; let cur = -1, inst = false, nIn = 0, seen = false;
 const MASK = a.mask ? String(a.mask).split(",").map(Number) : null;
 const maskCells = (buf, [r, c0, c1]) => { const b = Buffer.from(buf); for (const base of [0, 0x3000]) for (let c = c0; c <= c1; c++) b.fill(0, base + r * 512 + c * 16, base + r * 512 + c * 16 + 16); return b; };
 const hashBufs = cpu => {
-    const both = Buffer.concat([cpu.ramRomOs.subarray(0x4000, 0x7000), cpu.ramRomOs.subarray(0xc000, 0xf000)]);
+    const both = a.dash ? cpu.ramRomOs.subarray(0xf000, 0x10000)
+        : Buffer.concat([cpu.ramRomOs.subarray(0x4000, 0x7000), cpu.ramRomOs.subarray(0xc000, 0xf000)]);
     const h = b => createHash("sha1").update(b).digest("hex").slice(0, 16);
     return MASK ? h(both) + "/" + h(maskCells(both, MASK)) : h(both);
 };
