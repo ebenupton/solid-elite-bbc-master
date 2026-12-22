@@ -6,15 +6,9 @@ made by hand on this port, one per commit, in the plan's order (phase 0, then by
 deterministic), and gated with `make verify`. Bytes are the free space the build reports, by region, before and
 after (+ spent, - freed).
 
-**Result:** `make verify` passes on the series' tip (a831ec8: S11 and the harness's SUNUP watch fix; the commits were reworded after the gate, with the same tree): VERIFY PASS, game state identical at all 10,000 iterations and every regression passing, at **110,717 cycles per flight iteration against 120,599 at ac16ec3: 9,882 saved (8.2%)**, 18.06 flight iterations per emulated second against SNG47's 15.43 (1.170 times). (An earlier gate, on F3, passed at 111,131.)
+**Result:** `make verify` passes on the series' tip (G5, dda87f5; the commits were reworded after the gate, with the same tree): VERIFY PASS, game state identical at all 10,000 iterations and every regression passing, at **110,240 cycles per flight iteration against 120,599 at ac16ec3: 10,359 saved (8.6%)**, 18.14 flight iterations per emulated second against SNG47's 15.43 (1.175 times). (Earlier gates: on F3, 111,131; on S11, 110,717.)
 
-Applied: B1, M1-M7, the Q policy (5.5), D1, D2, D3 (the right end alone), D5, F1, F2, F3, F5, G1-G4, G6-G10, G13,
-G14, G18, S1-S4, S6, S7, S8, S11, C1 (the fast path), C2, C9, C10, and six byte-grind commits (three for the hot
-pass, one for HAZEL, one for bank 5's disc window, and R_RESETBUF's within D3). None measured as a loss but two
-pure moves (X2 +6, X4 +1: page crossings). C3 was made, measured 81 cycles slower, and dropped. Not done: see the
-last section.
-
-Each commit's own figure below is profile.mjs's on that commit (a figure differs from the commit before it by the change and by the page crossings that move with the code).
+Each commit's own figure below is profile.mjs's on that commit (a figure differs from the commit before it by the change and by the page crossings that move with the code). "?" is a commit whose profile is still to run.
 
 ## Commits
 
@@ -67,10 +61,13 @@ Each commit's own figure below is profile.mjs's on that commit (a figure differs
 | 88b4b15 | D2 (its second part) | r_dmb: r_dpe's head in line | 111005 | 71 | b5 window +39 |
 | c424df2 | D3 | A row whose right end alone moved: r_dpr | 110777 | 227 | b5 window +61, b5 shared +89 |
 | 455787e | S11 | KILL1's three DORNDs in line | 110717 | 61 | hot1 +48 |
+| 7499598 | grind (bank 5 shared region, for D4) | R_INIT is in the glue area | 110723 | -6 | b5 shared -70, below CODE% +70 |
+| 188ba21 | D4 | Black strips: r_swk, a black copy of r_sw | 110364 | 359 | b5 window +10, b5 shared +103 |
+| dda87f5 | G5 | SCAN's deferred erase: an unchanged blip is not drawn twice | 110240 | 124 | hot1 +97, hot2 +67, bank 4 +10 |
 
 ## How each change was checked
 
-- **The gate**, `make verify`, on the series' tip (F3's first, then S11's) (each commit's game state is the original's at every one of the
+- **The gate**, `make verify`, on the series' tip (F3's first, then S11's, then G5's) (each commit's game state is the original's at every one of the
   10,000 iterations, and the regressions pass; the tip is where every change is in at once). Changes that move
   no game state were also checked where they act:
   - **Renderer:** `mfbcmp.mjs --frames` over the gate's 10,000 iterations: ac16ec3, B1 and S2 (every renderer
@@ -83,12 +80,22 @@ Each commit's own figure below is profile.mjs's on that commit (a figure differs
     rate, 196,608 (S R): A, X, P, T, T1, N, Z, C as MAD), G4's nrsq (all 65,536 N: Q, X, Y, S, T, N, Z as LL5).
   - **F3:** a poison build (FPOISON: the bytes not kept get &A5 EOR MCNT at each frame's end) passes the gate's
     compare (10,000 iterations), its views run (1,500) and msunslot.
+- **D4** (black strips): `test_raster.py` in full on the tip, and `mfbcmp.mjs --frames` on D4's tree: all 9,939
+  frames as D3's.
+- **G5** (the scanner's deferred erase): before it was made, the share of unchanged blips was measured on the
+  gate's run (`mcompare.mjs --trace` of SCAN with the ship's coordinates, the blips worked out offline): 0.89
+  MVEIT pairs an iteration, 0.40 with the same blip, 0.14 with a moved one, 0.35 with none. After: the gate
+  (deadregs: SCANS's registers), and `mfbcmp.mjs --frames --dash` (new: the dashboard, shadow RAM's
+  `&7000-&7FFF`, which the 3D view's hashes leave out) on D4's and G5's trees: all 9,939 frames' dashboards
+  identical (2,935 different dashboards among them), and the 3D view's frames as D4's. A first version failed the
+  gate (a planet's MV5 found a ship's stale note, and SCANS's first branch was a byte off): MV3 clears pV for the
+  planet and sun, which reach MV5 without MV30.
 - **Tooling changed with the code**, where a change altered a contract the tools assumed: `test_stars.py` (GFORCE
   may move; S6's clip bit), `raster_model.py`/`test_raster.py` (S6: records outside the window carry bit 7),
   `msavetest.mjs` (S1: HAZEL's data now starts at &C000 with SQTL, not at XX21), `mfbcmp.mjs`/`mfbdump.mjs`
   (`--views`), `test_raster.py`'s wrapper (X5: the kept rows' part in the shared region), `test_stars.py` (S8: V
   not compared), `msunslot.mjs` (SUNUP's watch ended at an instruction outside it at its own depth: an interrupt at
-  its RTS had kept it open through NWSPS, a false failure on S11's tip with the game state identical).
+  its RTS had kept it open through NWSPS, a false failure on S11's tip with the game state identical); `test_raster.py`'s wrapper (D4: r_swk's two files), `mfbcmp.mjs` (`--dash`).
 
 ## The byte grind
 
@@ -108,6 +115,9 @@ Bytes were found as the candidates needed them, cheapest first:
 | HAZEL | 696 | 0 | X4: RUPLA, RUGAL, RUTOK into the cold pass (bank 7 -696), for S8's 512 |
 | bank 5 disc window | 108 | 0 | X5: the kept rows' bank 5 part into the shared region, for D2b and D3 |
 | bank 5 below the per-x tables | 13 | 0 (R_RESETBUF runs only on a reset) | D3: R_RESETBUF patched rather than written twice, for r_dpr |
+| bank 5 shared region | 70 | 0 (run once; below CODE% -70) | X6: R_INIT into the glue area, for D4 |
+| bank 5 (the gap between R_S2L0's and R_S2L1's rows) | 61 of 64 | 0 | D4: r_swk's right half placed there |
+| main RAM (hot1, hot2) | 97 + 67 | 0 | G5: SCANP placed in hot1's tail; RDKEY, SFRMIS, EXNO2, EXNO3 moved in the source into hot2's tail, for MVEIT's growth in bank 4 |
 
 Every byte freed cost no cycles in flight, so no trade was made at a rate worse than the candidates funded (the
 cheapest of which spends about 1 cycle per byte).
@@ -119,8 +129,6 @@ Rates are the plan's estimate over the bytes the change needs, in cycles per ite
 | Id | Est. (plan) | Bytes | Why not |
 |---|---:|---:|---|
 | C3 | 290 | +35 (bank 7) | Made and measured: 81 cycles per iteration slower than its parent (a key of V, compared a byte at a time, then the cached shift; the misses' compares and the key's stores, and the meridian window's crossings moved by its bytes, outweigh the reuses). Dropped. |
-| D4 | 250-350 | ~170 (bank 5) | A black copy of r_sw (its four cases and the run's entry) needs about 170 bytes of bank 5, rate about 1.8. Bank 5 is full after D3: the shared region has 40 bytes, the gap below the per-x tables none, the gap between R_S2L0 and R_S2L1 64 (too small for the copy). Moving R_INIT (70 bytes, run once) to main RAM below CODE% (70 free) is free, but the rest would have to come from R_LINE's cold part or the kept rows' code, both run in flight, and the estimate is the plan's least sure. Left. |
-| G5 | 300-450 | ~60 (bank 4, ACCCON X) | SCAN is ACCCON X code, laid out before the page-aligned log tables, which have 8 bytes of slack; bank 4 has 22 free. Its bytes could only come from Master's docked-screen line drawing (LOINQ's seven parts, 1,532 bytes, whose pixels the gate does not check), and the gain rests on an unmeasured share of unchanged blips with every MVEIT exit to pair. Left. |
 | F4 | 170-520 | ~50 + 6 moved | (i) skips only the R_WR half of f_sight2's ORs, and only while R_PRWB < 72, whose frequency is unmeasured; (ii) needs section 5.2's stale-extent guard. Not reached. |
 | F6 | 50-60 | -10 | Dropping tback's A restore needs every trampoline's callers (and the tail callers' callers) shown not to read A or N/Z; most were checked, five tail-call sites were not. Left at about 50 cycles. |
 | C4 | 400 | 0 | After C1 the full builds are about 0.6 an iteration; reading a field in place saves 13 cycles of the copy but costs the patching of its operand: about 150 net. Not reached. |

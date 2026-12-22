@@ -182,19 +182,22 @@ the code included). Bytes: + spent, - freed, by region; the rate is cycles saved
 | D2 (its second part): r_dmb: r_dpe's head in line | 111005 | 71 | +39 bank 5 disc window | 1.8 |
 | D3: A row whose right end alone moved: r_dpr | 110777 | 227 | +61 bank 5 disc window, +89 bank 5 shared | 1.5 |
 | S11: KILL1's three DORNDs in line | 110717 | 61 | +48 main RAM to &4000 | 1.3 |
+| grind (bank 5 shared region, for D4): R_INIT is in the glue area | 110723 | -6 | -70 bank 5 shared, +70 below CODE% | - |
+| D4: Black strips: r_swk, a black copy of r_sw | 110364 | 359 | +10 bank 5 disc window, +103 bank 5 shared | 3.2 |
+| G5: SCAN's deferred erase: an unchanged blip is not drawn twice | 110240 | 124 | +97 main RAM to &4000, +67 main RAM from &7400, +10 bank 4 | 0.7 |
 
-Over the back-port the gate's run went from 120,599 to 110,717 cycles per flight iteration (16.58 to 18.06 it/s;
+Over the back-port the gate's run went from 120,599 to 110,240 cycles per flight iteration (16.58 to 18.14 it/s;
 SNG47 15.43), the gate passing on the series' tip. Free bytes before and after:
 
 | Region | Before | After |
 |---|---:|---:|
-| main RAM, the hot pass's first container (to `&4000`) | 86 | 121 |
-| main RAM, the hot pass's second container (from `&7400`) | 3 | 70 |
-| bank 4 | 156 | 22 |
+| main RAM, the hot pass's first container (to `&4000`) | 86 | 24 |
+| main RAM, the hot pass's second container (from `&7400`) | 3 | 3 |
+| bank 4 | 156 | 12 |
 | HAZEL | 1,223 | 451 |
-| below `CODE%` (to the shared workspace's last variable) | 30 | 70 |
-| bank 5, the disc window | 14 | 13 |
-| bank 5, the shared region (its end, and below the per-x tables) | 266 | 104 |
+| below `CODE%` (to the shared workspace's last variable) | 30 | 0 |
+| bank 5, the disc window | 14 | 3 |
+| bank 5, the shared region (its end, and its two gaps) | 266 | 10 |
 | bank 7 (after the meridian window) | 1,251 | 83 |
 | ANDY | 30 | 30 |
 | bank 6 | 937 | 878 |
