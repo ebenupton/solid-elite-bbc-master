@@ -123,3 +123,73 @@ bytes. Free bytes before and after:
 | ANDY | 37 | 56 |
 | bank 6 | 1,428 | 938 |
 | total | 5,817 | 5,121 |
+
+## The CPC port's findings, back-ported
+
+The CPC port's plan for the Master (its tree's `docs/MASTER_BACKPORT.md`: about 55 ideas from its speed campaign
+and its later size work, with the Master bugs it found) was applied here by hand, one idea per commit, in the
+plan's order; `docs/BACKPORT_LOG.md` is the log (each candidate's outcome, how it was checked, the bytes found for
+it, and what was left and why). Each figure is `6-harness/profile.mjs`'s on the commit: the cycles per flight
+iteration of the gate's run after it, and the saving against the commit before it (page crossings that move with
+the code included). Bytes: + spent, - freed, by region; the rate is cycles saved per byte spent.
+
+| Change | Cycles per iteration | Saved | Bytes | Rate |
+|---|---:|---:|---|---:|
+| B1: F_DROK cleared where a frame empties the disc rows it keeps | 120589 | 10 | +4 bank 6 | 2.5 |
+| M1: ARCTAN is Area: none, and its table ACT is gone | 120564 | 25 | -69 bank 4, -32 HAZEL | - |
+| M2: LASLI2's drawing of the laser lines is gone | 120564 | 0 | -66 bank 4 | - |
+| M4: SIGHT's tail is gone: H_SIGHT's work is in SIGHT | 120559 | 4 | -29 bank 4, -40 below CODE% | - |
+| M3: ylookup worked out, not looked up | 120555 | 5 | -256 bank 4 | - |
+| M5: BOMBOFF's loop of nine lines is gone | 120519 | 36 | -38 main RAM to &4000, -11 below CODE% | - |
+| M6: DOVDU19 and VNT3 are gone | 120483 | 36 | -3 bank 4, -25 bank 7, -6 below CODE% | - |
+| M7: TT224's repeated gnum set-up is gone | 120461 | 22 | -8 bank 7 | - |
+| Q policy (plan 5.5): Q = 0 at the altitude check | 120460 | 1 | +2 main RAM to &4000 | 0.7 |
+| D1: The disc rows' window clamps are gone (r_dp2, r_drg) | 120097 | 362 | -24 bank 5 disc window | - |
+| F1: f_sight2 settles a bit-7 hit in line | 119654 | 443 | +24 bank 6 | 18.5 |
+| G7: MALW copies back only what MVEIT can have changed, for the planet and the sun | 119532 | 122 | +26 main RAM to &4000 | 4.7 |
+| S7: STL1's dead non-record-mode machinery is gone | 119303 | 228 | -28 main RAM to &4000 | - |
+| G3: lv_mul by quarter squares | 119155 | 149 | +28 bank 4 | 5.3 |
+| D5: R_SETBUF patches the plain rows' and R_DISC2's operands lazily | 119071 | 84 | +8 bank 5 disc window, +33 bank 5 shared | 2.1 |
+| G9: ZEKTRAN unrolled | 118973 | 97 | +29 bank 4 | 3.4 |
+| G10: MA26: one test of QQ11 OR VIEW, and HITCH's z_sign exit in line | 118895 | 78 | +12 main RAM to &4000 | 6.5 |
+| F5: F_FRAME skips the calls with nothing to do | 118830 | 66 | +20 bank 6 | 3.3 |
+| G13: MALC sets INF from malct for slots 0-5 | 118805 | 25 | +6 main RAM to &4000 | 4.1 |
+| G14: MA15's copy of the ship's energy moves to MA14 | 118769 | 36 | 0 | - |
+| F2: f_text2's fast path for one unchanged row | 118618 | 150 | +151 bank 6 | 1.0 |
+| S4: MU8 in line for MLSA and MLS2A | 118453 | 166 | +86 main RAM to &4000 | 1.9 |
+| C9: PF_HOOK keeps XC, COL, YC and QQ17 only when it makes records | 118414 | 38 | 0 | - |
+| C10: pc_a9 zeroed only when d = 0 | 118389 | 25 | +1 bank 7 | 25.3 |
+| G1: Dashboard: an indicator is drawn only when its source has changed | 117078 | 1311 | 0 | - |
+| G2: MVS4: MAD with alpha and beta patched in (mv4ma, mv4mb) | 116387 | 690 | +196 bank 4 | 3.5 |
+| G4: NORM's square root by table | 116055 | 332 | +126 bank 4, +192 HAZEL | 1.0 |
+| G6: SPS2's A / 10 by a 64-byte table | 115828 | 227 | -6 bank 4, +64 HAZEL | 3.9 |
+| C2: PC_ROWS: one pass over the thresholds | 115266 | 562 | +82 bank 7 | 6.9 |
+| G8: MV45: z -= DELTA in line | 115131 | 136 | +31 bank 4 | 4.4 |
+| grind (hot pass): T1SYNC is in the cold pass | 115048 | 83 | -35 main RAM to &4000, +35 bank 7, +9 below CODE% | 9.2 |
+| S3: STL1's y - beta * 256 with -beta patched in per pass | 114449 | 598 | +50 main RAM to &4000 | 12.0 |
+| S1: STL1's multiplies through an offset quarter-square table | 113551 | 899 | +1 main RAM to &4000, +512 HAZEL | 1.8 |
+| grind (hot pass): TKN2 and QQ16 are in HAZEL | 113556 | -6 | -90 main RAM to &4000, +90 HAZEL | - |
+| S2: MLSB skipped when |y_hi| * b < 256 | 113190 | 367 | +41 main RAM to &4000, +32 HAZEL | 5.0 |
+| C1: PC_ROWS moves the last call's rows when pf_hold kept the records | 111744 | 1445 | +387 bank 7 | 3.7 |
+| S6: R_STARPLOT: no clip tests for records inside the window | 111518 | 226 | +1 main RAM to &4000, -67 main RAM from &7400, +153 bank 4, -4 bank 5 shared | 2.7 |
+| G18: IRQ1 reads the ADC only when the joystick or the Bitstik is configured | 111436 | 82 | +8 below CODE% | 10.2 |
+| grind (hot pass): shpcol, scacol and UNIV are in HAZEL | 111414 | 22 | -98 main RAM to &4000, +98 HAZEL | - |
+| D2: r_dmb's row loop ends on a sentinel | 111350 | 64 | +25 bank 5 disc window | 2.5 |
+| F3: F_FRAME keeps 14 fewer zero-page bytes | 111137 | 213 | -140 bank 6 | - |
+
+Over the back-port the gate's run went from 120,599 to 111,131 cycles per flight iteration (16.58 to 18.00 it/s;
+SNG47 15.43), the gate passing on the series' tip. Free bytes before and after:
+
+| Region | Before | After |
+|---|---:|---:|
+| main RAM, the hot pass's first container (to `&4000`) | 86 | 150 |
+| main RAM, the hot pass's second container (from `&7400`) | 3 | 70 |
+| bank 4 | 156 | 22 |
+| HAZEL | 1,223 | 267 |
+| below `CODE%` (to the shared workspace's last variable) | 30 | 70 |
+| bank 5, the disc window | 14 | 5 |
+| bank 5, the shared region (its end, and below the per-x tables) | 266 | 237 |
+| bank 7 (after the meridian window) | 1,251 | 779 |
+| ANDY | 30 | 30 |
+| bank 6 | 937 | 878 |
+
