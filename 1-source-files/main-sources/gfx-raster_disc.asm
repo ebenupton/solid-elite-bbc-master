@@ -214,6 +214,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   STA r_pt158+2
   STA r_pt159+2
   STA r_pt160+2
+  STA r_pt161+2
   LDA r_sbh_bdx0,X          \ group r_bdx0
   STA r_pt93+2
   STA r_pt100+2
@@ -314,6 +315,28 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   EOR #&FF
   STA R_NDN,Y
   BRA lp
+.chr                      \ only the right end moved: if the row is still one
+  CPX end+1               \ colour (the same count, 0, and colour) and has no
+  BEQ ch                  \ dirty extent, r_dpr (r_dpb's colours swapped round
+  LDA R_NDN,X             \ it for colour B); else as ch (the sentinel row too)
+.^r_pt161 CMP r_bdn,X
+  BNE ch
+  ASL A
+  BNE ch
+.^r_pt162 LDA r_dl,X
+  INC A
+  BNE ch
+  STX RZ_Y
+  BCS chrb
+  JSR r_dpr
+  LDX RZ_Y
+  JMP nx
+.chrb
+  JSR r_dsw
+  JSR r_dpr
+  JSR r_dsw
+  LDX RZ_Y
+  JMP nx
 .nx
   INX
 .lp
@@ -322,7 +345,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   BNE ch
   LDA R_NDISCR,X
 .^r_pt90 CMP r_sr,X
-  BNE ch
+  BNE chr                 \ (the left end the same: chr)
   LDA R_NDN,X             \ the count and the colour, new and old
 .^r_pt91 CMP r_bdn,X
   BNE ch
@@ -1008,13 +1031,19 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   BNE ch
   LDA R_NDISCR,X
 .^r_pt27 CMP r_sr,X
-  BNE ch
+  BNE chr
   INX
 .end
   CPX #0
   BNE lp
 .done
   RTS
+.chr                      \ only the right end moved: r_dpr
+  STX RZ_Y
+  JSR r_dpr
+  LDX RZ_Y
+  INX
+  BRA end2
 .ch
   JSR r_dp2               \ (returns X = RZ_Y)
   INX
@@ -1203,6 +1232,7 @@ ASSERT r_xwd = r_xw AND HI(r_spl) = HI(r_xw) AND HI(r_fgl) = HI(r_xw)
   INX
   JSR r_sw
 .fin                      \ (R_WR set and a strip written on every path here)
+.^r_dpfin                 \ (r_dpr ends here too, with r_wmin set)
   LDX RZ_Y                \ (X = RZ_Y on return: r_dla/r_dlb rely on it)
 .fin2
   LDA r_wmin              \ R_WL: the bytes written
