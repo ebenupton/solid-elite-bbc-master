@@ -59,21 +59,21 @@ The port's own code sits below `&3000` too, in a **glue area** before the low pa
 
 ## Speed
 
-In the gate's flight run (a deterministic pilot's launches, fights, station approaches and hyperspace jumps), the port runs at 18.14 main-loop iterations per emulated second (110,240 cycles a flight iteration), against the original's 15.43 (the original with the comparison's six patches): 1.175 times its speed, with all the extra drawing (before the CPC port's speed findings were back-ported, part 10 below, it ran at 16.58, 120,599 cycles, 1.074 times; the previous release ran at 15.52, 1.006 times). That is with the frame rate capped at 25 frames a second (two fields a frame): without the cap, about a tenth of the frames would be shown for a single field; with it none are, and frames that take longer than two fields are unaffected. The planets cost the most: the spinning beach ball (spinning smoothly at half the original's rate, its surface remade every frame close up and every other frame in deep space) and the crater planets' true spherical craters, which cost more than the original's polygon crater. An earlier build with plain disc planets, measured before the beach ball, ran 23% faster than the original (17.24). Every disc redraws only what changed: a changed row of the planet is written as strips between its old and new colour boundaries (up to three a row), and one-colour and emptied rows take short paths. The docked screens draw with 4.7% fewer busy cycles than before the three passes.
+In the gate's flight run (a deterministic pilot's launches, fights, station approaches and hyperspace jumps), the port runs at 18.14 main-loop iterations per emulated second (110,240 cycles a flight iteration), against the original's 15.43 (129,579 cycles; the original drawing wireframes, with the comparison's six patches): 1.175 times its speed, with all the extra drawing. That is with the frame rate capped at 25 frames a second (two fields a frame): without the cap, about a tenth of the frames would be shown for a single field; with it none are, and frames that take longer than two fields are unaffected. The planets cost the most: the spinning beach ball (spinning smoothly at half the original's rate, its surface remade every frame close up and every other frame in deep space) and the crater planets' true spherical craters, which cost more than the original's polygon crater. Every disc redraws only what changed: a changed row of the planet is written as strips between its old and new colour boundaries (up to three a row), and one-colour and emptied rows take short paths.
 
-The gate's run is the game's own, so its figures move whenever the game's random numbers do. `6-harness/mbench.mjs` times seven frozen scenes instead, in cycles per iteration, here for the previous release (580beac) and after the Electron port's findings (part 9); its noise is about ±1.5%:
+The gate's run is the game's own, so its figures move whenever the game's random numbers do. `6-harness/mbench.mjs` times seven frozen scenes instead, in cycles per iteration, here for the original (SNG47, drawing wireframes) and the port; its noise is about ±1.5%:
 
-| Scene | Previous release | Electron findings |
-|---|---:|---:|
-| Flight | 174,722 | 155,260 |
-| Combat | 104,777 | 98,886 |
-| Beach ball | 190,155 | 165,947 |
-| Sun | 147,759 | 133,965 |
-| Docking | 335,773 | 302,750 |
-| Station's zone | 303,147 | 269,555 |
-| Rear view | 188,424 | 166,209 |
+| Scene | The original | The port | Against the original |
+|---|---:|---:|---:|
+| Flight | 234,235 | 146,120 | 1.60 |
+| Combat | 121,461 | 97,322 | 1.25 |
+| Beach ball | 232,068 | 161,243 | 1.44 |
+| Sun | 214,055 | 127,945 | 1.67 |
+| Docking | 272,499 | 297,171 | 0.92 |
+| Station's zone | 302,519 | 263,879 | 1.15 |
+| Rear view | 244,685 | 163,312 | 1.50 |
 
-Every scene takes 9 to 13% fewer cycles but combat, which is held by the 25 fps cap (its own work, less the wait for the flip, is 8.2% less: 95,522 to 87,671). Five of the Model B port's findings (part 9 below) then take 279 to 584 cycles an iteration more off every scene (combat's work 19), measured with `mbench.mjs --pin` one scene at a time: plain `mbench.mjs` starts its scenes from whatever stardust the launch before them left, which moves with the build's speed, and read the flight scene about 2,800 cycles higher after the first of them, all of it in the stars' code, which these changes do not touch.
+("Against" is speed: the original's cycles over the port's.) Combat is held by the 25 fps cap: its own work, less the wait for the flip, is 80,960 cycles, 1.50 times the original's speed. Docking, where the station's faces cover most of the screen, is the one scene slower than the original.
 
 ## Testing
 
