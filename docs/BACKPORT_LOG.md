@@ -6,7 +6,7 @@ made by hand on this port, one per commit, in the plan's order (phase 0, then by
 deterministic), and gated with `make verify`. Bytes are the free space the build reports, by region, before and
 after (+ spent, - freed).
 
-**Result:** `make verify` passes on the series' tip (G5, dda87f5; the commits were reworded after the gate, with the same tree): VERIFY PASS, game state identical at all 10,000 iterations and every regression passing, at **110,240 cycles per flight iteration against 120,599 at ac16ec3: 10,359 saved (8.6%)**, 18.14 flight iterations per emulated second against SNG47's 15.43 (1.175 times). (Earlier gates: on F3, 111,131; on S11, 110,717.)
+**Result:** `make verify` passes on the series' tip (G5, dda87f5; the commits were reworded after the gate, with the same tree): VERIFY PASS, game state identical at all 10,000 iterations and every regression passing, at **110,240 cycles per flight iteration against 120,599 at ac16ec3: 10,359 saved (8.6%)**, 18.14 flight iterations per emulated second against SNG47's 15.43 (1.175 times). (Earlier gates: on F3, 111,131; on S11, 110,717.) The soak below found one bug, in G14; its fix (d47cbcf, two branch targets) leaves the layout and the figure as they were: `make verify` passes on it at 110,239.9 cycles per flight iteration.
 
 Each commit's own figure below is profile.mjs's on that commit (a figure differs from the commit before it by the change and by the page crossings that move with the code). "?" is a commit whose profile is still to run.
 
@@ -33,7 +33,7 @@ Each commit's own figure below is profile.mjs's on that commit (a figure differs
 | 658d588 | G10 | MA26: one test of QQ11 OR VIEW, and HITCH's z_sign exit in line | 118895 | 78 | hot1 +12 |
 | 4818d77 | F5 | F_FRAME skips the calls with nothing to do | 118830 | 66 | bank 6 +20 |
 | bc73db5 | G13 | MALC sets INF from malct for slots 0-5 | 118805 | 25 | hot1 +6 |
-| b5b955c | G14 | MA15's copy of the ship's energy moves to MA14 | 118769 | 36 | 0 |
+| b5b955c | G14 | MA15's copy of the ship's energy moves to MA14 (a laser hit on the station broke it: fixed in d47cbcf, below) | 118769 | 36 | 0 |
 | 0eba103 | F2 | f_text2's fast path for one unchanged row | 118618 | 150 | bank 6 +151 |
 | 8f067e4 | S4 | MU8 in line for MLSA and MLS2A | 118453 | 166 | hot1 +86 |
 | b89fd8a | C9 | PF_HOOK keeps XC, COL, YC and QQ17 only when it makes records | 118414 | 38 | 0 |
@@ -96,6 +96,54 @@ Each commit's own figure below is profile.mjs's on that commit (a figure differs
   (`--views`), `test_raster.py`'s wrapper (X5: the kept rows' part in the shared region), `test_stars.py` (S8: V
   not compared), `msunslot.mjs` (SUNUP's watch ended at an instruction outside it at its own depth: an interrupt at
   its RTS had kept it open through NWSPS, a false failure on S11's tip with the game state identical); `test_raster.py`'s wrapper (D4: r_swk's two files), `mfbcmp.mjs` (`--dash`).
+
+## The soak
+
+`make verify` flies one scripted pilot. To find what it misses, the series' tip was played by Dom Pajak's
+elite-agent (its `cplayer`, at 4114559) on SNG47 while the port replayed every keyboard and joystick read in
+lockstep (agentplay, from the development tree's `master/tools/agentplay`, set up in scratch with this build's
+disc and symbols, SNG47 with the build's `sunref.json` patch, and `--deadregs` throughout: the registers each
+routine claims dead are scrambled at its return). The game state was compared at every iteration, and the
+dashboards as drawn; crashes, hangs, BRKs, page `&0D` writes and the save files on the two discs were checked
+too. A short session on ac16ec3 replayed clean first, proving the set-up.
+
+**One bug, in G14.** On 552ed1c, a curious-mode career as the `deadly` commander (seed 1005) diverged at
+iteration 23,619 in slot 1's energy (SNG47 240, the port 2), as the agent fired on the space station. G14 had put
+`LDY #35 : STA (INF),Y` after `MA14`'s `STA INWK+35`, and two branches still went to the original's `MA14+2`:
+a hit on the station, and a hit on a Constrictor or Cougar by a laser other than military. `MA14+2` was now the
+store, so those hits wrote `A` as the ship's energy (`SST`, 2, for the station; the laser power for the
+super-ships, which a beam laser could then kill). `replay.mjs` reproduced it on 552ed1c and on b5b955c, and
+ac16ec3 and b5b955c^ replayed clean. d47cbcf sends both branches to `ma14k`, the original's `MA14+2`, past both
+stores; only BCODE changes (two branch offsets), `make verify` passes, and the session played again on the fixed
+build passed that iteration. `6-harness/repro/ma14-station-energy.jsonl` is a 95-iteration repro (launch as
+`deadly`, look back, fire at the station): it diverges on b5b955c and 552ed1c, and replays clean on b5b955c^,
+ac16ec3 and d47cbcf. Every other `label+N` jump or branch target in the source was then checked against ac16ec3's
+listing: each is the same instruction as before.
+
+**On the fixed build** (d47cbcf's disc): 52 complete sessions, every one clean: 825,616 iterations compared
+(733,729 in flight), 1,048 game minutes, 393 save-file checks with the two discs identical. Modes: curious 19,
+fair 8, keyboard 7, efficient (elite-agent's default) 6, nomission 1, nosave 1, and 10 sessions that loaded a
+commander saved by an earlier session (careers continued across sessions: 6 efficient, 3 curious, 1 fair).
+Commanders: Jameson, trader, rich, equipped, deadly, wanted, and the missions' stages (orarra, debrief1,
+mission2, galaxy3, debrief2), with the chaos overlay's extra keys and pokes (E.C.M., energy bombs, missiles,
+views, charts, the docking computer, in-system and galactic jumps with the hyperdrive refilled, the sun put
+ahead and parked, scooping, heat, damage, the disc menu and the docked screens). They reached all eight
+galaxies and docked 195 times, with 326 system changes, 40 galactic jumps, 24 witchspace arrivals, 145 missiles,
+42 energy bombs, the docking computer 58 times, fuel scooped 47 times and cargo 26, 39 deaths, Thargoids,
+Thargons, the police and the Constrictor, and every mission stage (`TP` 0, 1, 2, 3, 6 and 10 and the
+debriefings). Before the campaign that ran these was started, a first campaign on the same build (stopped
+when the machine was needed) compared another 148,862 iterations in six unfinished sessions, also clean. On
+552ed1c before the fix: 89,453 iterations in four sessions, the one divergence above and nothing else.
+
+**The picture.** fbreplay hashed both screen buffers and the dashboard after every frame, on ac16ec3 and on the
+fixed tip, for the first 8,000 iterations of five of those sessions (a fight with missiles, E.C.M., bombs and
+views; the sun's parking; scooping; the docked screens; galaxy 3's missions). Each iteration's last frame and
+dashboard are identical but in one session, where after a change back to the front view ac16ec3 leaves out the
+planet ahead for 5 to 22 iterations and the tip draws it (six times in 8,000 iterations). That is B1, the
+series' deliberate fix: bisected over the series, the frame changes at 65ed251 (the later commits tried, eight
+of them, draw it as the tip does), and B1's build and the tip give the same last frame and dashboard at every
+one of those 8,000 iterations. Only the
+number of frames drawn in a few iterations differs, which moves with the speed.
 
 ## The byte grind
 
