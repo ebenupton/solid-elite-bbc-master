@@ -493,7 +493,7 @@ Nearer, the faces cover the dot. A ship is never missing from a frame:
 
 ## Lens flare
 
-When the sun is on screen in the front view, the frame draws eight ghosts along the line from the screen's centre through
+When the sun is on screen, in any view, the frame draws eight ghosts along the line from the screen's centre through
 the sun: six dithered discs and two dotted rings. They are ORed in their
 inks, so the light adds up. Three levels of brightness depend on how far the
 sun is from the centre. The flare extends each row's dirty extent, so the
@@ -528,8 +528,11 @@ with R capped at 127).
   or eight), 2 (four to six) or 3 (one to three) more rungs of its ladder
   (`fl_vred`).
 
-`f_flt`'s tests are still made first: the front view and the sun's centre
-on the screen. The probes take
+`f_flt`'s tests are still made first: the sun's centre on the screen.
+`F_SUX` and `F_SUY` are `SUN`'s projection for the view on show, so the rear
+and side views flare as the front one does. A change of view leaves none
+behind: `TTX66` clears shadow RAM, and main RAM's flare is in its dirty
+extents, which its next frame repairs (`f_enter`). The probes take
 1,200-1,280 cycles a flared frame, so a hidden sun's flare costs about 1,440
 cycles where a drawn flare costs 14,000-28,000. `6-harness/mflarevis.mjs`
 puts the sun, and optionally a ship, on paths in front of the gate's pilot
@@ -795,7 +798,7 @@ byte's column, with Y the first byte's index), and back at `r_xw`, whose
 and a span across the screen's halves is `r_spc`'s.
 
 A frame with the second disc costs it 2,500 cycles (held still) to 17,600
-(rising); in the front view the lens flare costs most, as anywhere. Moving
+(rising); the lens flare costs most, as anywhere. Moving
 and drawing the parked sun costs the gate's in-zone flight after the launch
 1.0% (the sun's pass copies its block in and out by `MAL1`'s loops). `test_raster.py`'s `disc2`
 test drives two discs drifting, crossing, coming and going on two buffers,

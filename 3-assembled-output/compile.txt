@@ -1227,9 +1227,9 @@ WP workspace from &841 to &CF8 inclusive
      24CB   C9 21      CMP #&21
      24CD   D0 F2      BNE &24C1
 .tkf2
-     24CF   BD FC B4   LDA &B4FC,X
+     24CF   BD F9 B4   LDA &B4F9,X
      24D2   C9 00      CMP #&00
-     24D4   BD 08 B5   LDA &B508,X
+     24D4   BD 05 B5   LDA &B505,X
      24D7   E9 02      SBC #&02
      24D9   B0 E6      BCS &24C1
      24DB   AD B4 22   LDA &22B4
@@ -1559,7 +1559,7 @@ WP workspace from &841 to &CF8 inclusive
      2765   85 F4      STA &F4
      2767   8D 30 FE   STA &FE30
      276A   AD AB 26   LDA &26AB
-     276D   20 93 B8   JSR &B893
+     276D   20 90 B8   JSR &B890
      2770   4C A3 26   JMP &26A3
 .G_BOMB
      2773   A9 06      LDA #&06
@@ -1583,7 +1583,7 @@ WP workspace from &841 to &CF8 inclusive
      279A   A9 06      LDA #&06
      279C   85 F4      STA &F4
      279E   8D 30 FE   STA &FE30
-     27A1   20 03 B4   JSR &B403
+     27A1   20 00 B4   JSR &B400
      27A4   4C A3 26   JMP &26A3
 .G_HLL9
      27A7   A5 85      LDA &85
@@ -1650,7 +1650,7 @@ WP workspace from &841 to &CF8 inclusive
      27FF   A9 06      LDA #&06
      2801   85 F4      STA &F4
      2803   8D 30 FE   STA &FE30
-     2806   20 EE B3   JSR &B3EE
+     2806   20 EB B3   JSR &B3EB
      2809   4C A3 26   JMP &26A3
 .H_MFRAME
      280C   20 AC 2F   JSR &2FAC
@@ -55009,7 +55009,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .F_SX4
      8056
 .F_DLP
-     8062   71 B8
+     8062   6E B8
 .F_NLINE
      8064   00
 .F_LX0
@@ -55061,7 +55061,7 @@ Saving file '3-assembled-output/RASTA.bin'
      80D5   8E CC 81   STX &81CC
      80D8   0D CC 81   ORA &81CC
      80DB   18         CLC
-     80DC   69 25      ADC #&25
+     80DC   69 22      ADC #&22
      80DE   8D CC 81   STA &81CC
      80E1   8D C8 81   STA &81C8
      80E4   AD CD 81   LDA &81CD
@@ -55100,7 +55100,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8114   E0 20      CPX #&20
      8116   B0 4A      BCS &8162
      8118   8C F0 80   STY &80F0
-     811B   8E 3E B6   STX &B63E
+     811B   8E 3B B6   STX &B63B
      811E   8D D0 81   STA &81D0
      8121   20 C8 80   JSR &80C8
      8124   20 CB 81   JSR &81CB
@@ -55120,7 +55120,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8142   20 D1 81   JSR &81D1
 .fch1
      8145   AE F0 80   LDX &80F0
-     8148   FE 10 B6   INC &B610,X
+     8148   FE 0D B6   INC &B60D,X
 .fch4
      814B   AD D0 81   LDA &81D0
      814E   20 C7 81   JSR &81C7
@@ -55128,7 +55128,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .fch2
      8153   20 C1 81   JSR &81C1
      8156   AE F0 80   LDX &80F0
-     8159   DE 10 B6   DEC &B610,X
+     8159   DE 0D B6   DEC &B60D,X
 .fch8
      815C   AE F0 80   LDX &80F0
      815F   4C F7 80   JMP &80F7
@@ -55147,7 +55147,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8175   CD F0 80   CMP &80F0
      8178   D0 F5      BNE &816F
      817A   BD B8 81   LDA &81B8,X
-     817D   CD 3E B6   CMP &B63E
+     817D   CD 3B B6   CMP &B63B
      8180   D0 ED      BNE &816F
      8182   BD BC 81   LDA &81BC,X
      8185   CD D0 81   CMP &81D0
@@ -55165,7 +55165,7 @@ Saving file '3-assembled-output/RASTA.bin'
      819E   AA         TAX
      819F   AD F0 80   LDA &80F0
      81A2   9D B4 81   STA &81B4,X
-     81A5   AD 3E B6   LDA &B63E
+     81A5   AD 3B B6   LDA &B63B
      81A8   9D B8 81   STA &81B8,X
      81AB   AD C0 81   LDA &81C0
      81AE   9D BC 81   STA &81BC,X
@@ -55186,18 +55186,18 @@ Saving file '3-assembled-output/RASTA.bin'
      81C4   8A         TXA
      81C5   09 80      ORA #&80
 .f_tmst
-     81C7   8D 25 B9   STA &B925
+     81C7   8D 22 B9   STA &B922
      81CA   60         RTS
 .f_tmget
 .f_tmld
-     81CB   AE 25 B9   LDX &B925
+     81CB   AE 22 B9   LDX &B922
      81CE   60         RTS
 .f_ysav
      81CF   00
 .f_tmp
      81D0   00
 .f_mark
-     81D1   AD 3E B6   LDA &B63E
+     81D1   AD 3B B6   LDA &B63B
      81D4   0A         ASL A
      81D5   0A         ASL A
      81D6   0A         ASL A
@@ -55296,7 +55296,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8276   30 0C      BMI &8284
      8278   20 C1 81   JSR &81C1
      827B   AE F0 80   LDX &80F0
-     827E   DE 10 B6   DEC &B610,X
+     827E   DE 0D B6   DEC &B60D,X
      8281   20 F7 80   JSR &80F7
 .fdc9
      8284   AC CF 81   LDY &81CF
@@ -55306,7 +55306,7 @@ Saving file '3-assembled-output/RASTA.bin'
      828B   8C D0 81   STY &81D0
 .fct1
      828E   8E F0 80   STX &80F0
-     8291   BD 10 B6   LDA &B610,X
+     8291   BD 0D B6   LDA &B60D,X
      8294   F0 32      BEQ &82C8
      8296   AC F0 80   LDY &80F0
      8299   A2 00      LDX #&00
@@ -55319,16 +55319,16 @@ Saving file '3-assembled-output/RASTA.bin'
      82AD   8D BB 82   STA &82BB
      82B0   A0 1F      LDY #&1F
 .fct3
-     82B2   B9 25 B9   LDA &B925,Y
+     82B2   B9 22 B9   LDA &B922,Y
      82B5   F0 05      BEQ &82BC
      82B7   09 80      ORA #&80
 .fct4
-     82B9   99 25 B9   STA &B925,Y
+     82B9   99 22 B9   STA &B922,Y
 .fct5
      82BC   88         DEY
      82BD   10 F3      BPL &82B2
      82BF   AE F0 80   LDX &80F0
-     82C2   9E 10 B6   STZ &B610,X
+     82C2   9E 0D B6   STZ &B60D,X
      82C5   20 F7 80   JSR &80F7
 .fct6
      82C8   E8         INX
@@ -55369,63 +55369,63 @@ Saving file '3-assembled-output/RASTA.bin'
      830D   90 03      BCC &8312
      830F   4C 29 84   JMP &8429
      8312   A5 9C      LDA &9C
-     8314   9D B4 B4   STA &B4B4,X
+     8314   9D B1 B4   STA &B4B1,X
      8317   A5 9D      LDA &9D
-     8319   9D C0 B4   STA &B4C0,X
+     8319   9D BD B4   STA &B4BD,X
      831C   A5 9E      LDA &9E
-     831E   9D CC B4   STA &B4CC,X
+     831E   9D C9 B4   STA &B4C9,X
      8321   A5 9F      LDA &9F
-     8323   9D D8 B4   STA &B4D8,X
+     8323   9D D5 B4   STA &B4D5,X
      8326   A5 A0      LDA &A0
-     8328   9D E4 B4   STA &B4E4,X
+     8328   9D E1 B4   STA &B4E1,X
      832B   A5 A1      LDA &A1
-     832D   9D F0 B4   STA &B4F0,X
+     832D   9D ED B4   STA &B4ED,X
      8330   A5 A2      LDA &A2
-     8332   9D FC B4   STA &B4FC,X
+     8332   9D F9 B4   STA &B4F9,X
      8335   A5 A3      LDA &A3
-     8337   9D 08 B5   STA &B508,X
+     8337   9D 05 B5   STA &B505,X
      833A   A5 A4      LDA &A4
-     833C   9D 14 B5   STA &B514,X
+     833C   9D 11 B5   STA &B511,X
      833F   A5 24      LDA &24
-     8341   9D 20 B5   STA &B520,X
+     8341   9D 1D B5   STA &B51D,X
      8344   A5 25      LDA &25
-     8346   9D 2C B5   STA &B52C,X
+     8346   9D 29 B5   STA &B529,X
      8349   A5 26      LDA &26
-     834B   9D 38 B5   STA &B538,X
+     834B   9D 35 B5   STA &B535,X
      834E   A5 27      LDA &27
-     8350   9D 44 B5   STA &B544,X
+     8350   9D 41 B5   STA &B541,X
      8353   A5 28      LDA &28
-     8355   9D 50 B5   STA &B550,X
+     8355   9D 4D B5   STA &B54D,X
      8358   A5 29      LDA &29
-     835A   9D 5C B5   STA &B55C,X
+     835A   9D 59 B5   STA &B559,X
      835D   A5 2A      LDA &2A
-     835F   9D 68 B5   STA &B568,X
+     835F   9D 65 B5   STA &B565,X
      8362   A5 2B      LDA &2B
-     8364   9D 74 B5   STA &B574,X
+     8364   9D 71 B5   STA &B571,X
      8367   A5 2C      LDA &2C
-     8369   9D 80 B5   STA &B580,X
+     8369   9D 7D B5   STA &B57D,X
      836C   A5 2D      LDA &2D
-     836E   9D 8C B5   STA &B58C,X
+     836E   9D 89 B5   STA &B589,X
      8371   A5 2E      LDA &2E
-     8373   9D 98 B5   STA &B598,X
+     8373   9D 95 B5   STA &B595,X
      8376   A5 2F      LDA &2F
-     8378   9D A4 B5   STA &B5A4,X
+     8378   9D A1 B5   STA &B5A1,X
      837B   A5 30      LDA &30
-     837D   9D B0 B5   STA &B5B0,X
+     837D   9D AD B5   STA &B5AD,X
      8380   A5 31      LDA &31
-     8382   9D BC B5   STA &B5BC,X
+     8382   9D B9 B5   STA &B5B9,X
      8385   A5 32      LDA &32
-     8387   9D C8 B5   STA &B5C8,X
+     8387   9D C5 B5   STA &B5C5,X
      838A   A5 33      LDA &33
-     838C   9D D4 B5   STA &B5D4,X
+     838C   9D D1 B5   STA &B5D1,X
      838F   A5 34      LDA &34
-     8391   9D E0 B5   STA &B5E0,X
+     8391   9D DD B5   STA &B5DD,X
      8394   A5 35      LDA &35
-     8396   9D EC B5   STA &B5EC,X
+     8396   9D E9 B5   STA &B5E9,X
      8399   A5 36      LDA &36
-     839B   9D F8 B5   STA &B5F8,X
+     839B   9D F5 B5   STA &B5F5,X
      839E   A5 37      LDA &37
-     83A0   9D 04 B6   STA &B604,X
+     83A0   9D 01 B6   STA &B601,X
      83A3   AD 62 80   LDA &8062
      83A6   9D 32 80   STA &8032,X
      83A9   8D F5 83   STA &83F5
@@ -55577,75 +55577,75 @@ Saving file '3-assembled-output/RASTA.bin'
      84CE   4C E5 86   JMP &86E5
 .ff1
      84D1   A5 06      LDA &06
-     84D3   8D 3F B8   STA &B83F
+     84D3   8D 3C B8   STA &B83C
      84D6   A5 07      LDA &07
-     84D8   8D 40 B8   STA &B840
+     84D8   8D 3D B8   STA &B83D
      84DB   A5 08      LDA &08
-     84DD   8D 41 B8   STA &B841
+     84DD   8D 3E B8   STA &B83E
      84E0   A5 09      LDA &09
-     84E2   8D 42 B8   STA &B842
+     84E2   8D 3F B8   STA &B83F
      84E5   A5 0F      LDA &0F
-     84E7   8D 48 B8   STA &B848
+     84E7   8D 45 B8   STA &B845
      84EA   A5 10      LDA &10
-     84EC   8D 49 B8   STA &B849
+     84EC   8D 46 B8   STA &B846
      84EF   A5 12      LDA &12
-     84F1   8D 4B B8   STA &B84B
+     84F1   8D 48 B8   STA &B848
      84F4   A5 13      LDA &13
-     84F6   8D 4C B8   STA &B84C
+     84F6   8D 49 B8   STA &B849
      84F9   A5 14      LDA &14
-     84FB   8D 4D B8   STA &B84D
+     84FB   8D 4A B8   STA &B84A
      84FE   A5 15      LDA &15
-     8500   8D 4E B8   STA &B84E
+     8500   8D 4B B8   STA &B84B
      8503   A5 1E      LDA &1E
-     8505   8D 57 B8   STA &B857
+     8505   8D 54 B8   STA &B854
      8508   A5 1F      LDA &1F
-     850A   8D 58 B8   STA &B858
+     850A   8D 55 B8   STA &B855
      850D   A5 20      LDA &20
-     850F   8D 59 B8   STA &B859
+     850F   8D 56 B8   STA &B856
      8512   A5 21      LDA &21
-     8514   8D 5A B8   STA &B85A
+     8514   8D 57 B8   STA &B857
      8517   A5 22      LDA &22
-     8519   8D 5B B8   STA &B85B
+     8519   8D 58 B8   STA &B858
      851C   A5 23      LDA &23
-     851E   8D 5C B8   STA &B85C
+     851E   8D 59 B8   STA &B859
      8521   A5 24      LDA &24
-     8523   8D 5D B8   STA &B85D
+     8523   8D 5A B8   STA &B85A
      8526   A5 25      LDA &25
-     8528   8D 5E B8   STA &B85E
+     8528   8D 5B B8   STA &B85B
      852B   A5 26      LDA &26
-     852D   8D 5F B8   STA &B85F
+     852D   8D 5C B8   STA &B85C
      8530   A5 27      LDA &27
-     8532   8D 60 B8   STA &B860
+     8532   8D 5D B8   STA &B85D
      8535   A5 D2      LDA &D2
-     8537   8D 61 B8   STA &B861
+     8537   8D 5E B8   STA &B85E
      853A   A5 D3      LDA &D3
-     853C   8D 62 B8   STA &B862
+     853C   8D 5F B8   STA &B85F
      853F   A5 D5      LDA &D5
-     8541   8D 64 B8   STA &B864
+     8541   8D 61 B8   STA &B861
      8544   A5 D6      LDA &D6
-     8546   8D 65 B8   STA &B865
+     8546   8D 62 B8   STA &B862
      8549   A5 D7      LDA &D7
-     854B   8D 66 B8   STA &B866
+     854B   8D 63 B8   STA &B863
      854E   A5 D8      LDA &D8
-     8550   8D 67 B8   STA &B867
+     8550   8D 64 B8   STA &B864
      8553   A5 D9      LDA &D9
-     8555   8D 68 B8   STA &B868
+     8555   8D 65 B8   STA &B865
      8558   A5 DA      LDA &DA
-     855A   8D 69 B8   STA &B869
+     855A   8D 66 B8   STA &B866
      855D   A5 DB      LDA &DB
-     855F   8D 6A B8   STA &B86A
+     855F   8D 67 B8   STA &B867
      8562   A5 DC      LDA &DC
-     8564   8D 6B B8   STA &B86B
+     8564   8D 68 B8   STA &B868
      8567   A5 DD      LDA &DD
-     8569   8D 6C B8   STA &B86C
+     8569   8D 69 B8   STA &B869
      856C   A5 DE      LDA &DE
-     856E   8D 6D B8   STA &B86D
+     856E   8D 6A B8   STA &B86A
      8571   A5 DF      LDA &DF
-     8573   8D 6E B8   STA &B86E
+     8573   8D 6B B8   STA &B86B
      8576   A5 E0      LDA &E0
-     8578   8D 6F B8   STA &B86F
+     8578   8D 6C B8   STA &B86C
      857B   A5 E1      LDA &E1
-     857D   8D 70 B8   STA &B870
+     857D   8D 6D B8   STA &B86D
      8580   2C 98 22   BIT &2298
      8583   30 03      BMI &8588
      8585   20 4E AD   JSR &AD4E
@@ -55700,7 +55700,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .ff_stars
      85FB   A9 15      LDA #&15
      85FD   8D B8 1B   STA &1BB8
-     8600   AD 6E BC   LDA &BC6E
+     8600   AD 6B BC   LDA &BC6B
      8603   C9 80      CMP #&80
      8605   F0 05      BEQ &860C
      8607   20 EC AE   JSR &AEEC
@@ -55711,75 +55711,75 @@ Saving file '3-assembled-output/RASTA.bin'
      860F   2C BC 99   BIT &99BC
      8612   10 03      BPL &8617
      8614   20 25 9A   JSR &9A25
-     8617   AD 61 B8   LDA &B861
+     8617   AD 5E B8   LDA &B85E
      861A   85 D2      STA &D2
-     861C   AD 62 B8   LDA &B862
+     861C   AD 5F B8   LDA &B85F
      861F   85 D3      STA &D3
-     8621   AD 64 B8   LDA &B864
+     8621   AD 61 B8   LDA &B861
      8624   85 D5      STA &D5
-     8626   AD 65 B8   LDA &B865
+     8626   AD 62 B8   LDA &B862
      8629   85 D6      STA &D6
-     862B   AD 66 B8   LDA &B866
+     862B   AD 63 B8   LDA &B863
      862E   85 D7      STA &D7
-     8630   AD 67 B8   LDA &B867
+     8630   AD 64 B8   LDA &B864
      8633   85 D8      STA &D8
-     8635   AD 68 B8   LDA &B868
+     8635   AD 65 B8   LDA &B865
      8638   85 D9      STA &D9
-     863A   AD 69 B8   LDA &B869
+     863A   AD 66 B8   LDA &B866
      863D   85 DA      STA &DA
-     863F   AD 6A B8   LDA &B86A
+     863F   AD 67 B8   LDA &B867
      8642   85 DB      STA &DB
-     8644   AD 6B B8   LDA &B86B
+     8644   AD 68 B8   LDA &B868
      8647   85 DC      STA &DC
-     8649   AD 6C B8   LDA &B86C
+     8649   AD 69 B8   LDA &B869
      864C   85 DD      STA &DD
-     864E   AD 6D B8   LDA &B86D
+     864E   AD 6A B8   LDA &B86A
      8651   85 DE      STA &DE
-     8653   AD 6E B8   LDA &B86E
+     8653   AD 6B B8   LDA &B86B
      8656   85 DF      STA &DF
-     8658   AD 6F B8   LDA &B86F
+     8658   AD 6C B8   LDA &B86C
      865B   85 E0      STA &E0
-     865D   AD 70 B8   LDA &B870
+     865D   AD 6D B8   LDA &B86D
      8660   85 E1      STA &E1
-     8662   AD 3F B8   LDA &B83F
+     8662   AD 3C B8   LDA &B83C
      8665   85 06      STA &06
-     8667   AD 40 B8   LDA &B840
+     8667   AD 3D B8   LDA &B83D
      866A   85 07      STA &07
-     866C   AD 41 B8   LDA &B841
+     866C   AD 3E B8   LDA &B83E
      866F   85 08      STA &08
-     8671   AD 42 B8   LDA &B842
+     8671   AD 3F B8   LDA &B83F
      8674   85 09      STA &09
-     8676   AD 48 B8   LDA &B848
+     8676   AD 45 B8   LDA &B845
      8679   85 0F      STA &0F
-     867B   AD 49 B8   LDA &B849
+     867B   AD 46 B8   LDA &B846
      867E   85 10      STA &10
-     8680   AD 4B B8   LDA &B84B
+     8680   AD 48 B8   LDA &B848
      8683   85 12      STA &12
-     8685   AD 4C B8   LDA &B84C
+     8685   AD 49 B8   LDA &B849
      8688   85 13      STA &13
-     868A   AD 4D B8   LDA &B84D
+     868A   AD 4A B8   LDA &B84A
      868D   85 14      STA &14
-     868F   AD 4E B8   LDA &B84E
+     868F   AD 4B B8   LDA &B84B
      8692   85 15      STA &15
-     8694   AD 57 B8   LDA &B857
+     8694   AD 54 B8   LDA &B854
      8697   85 1E      STA &1E
-     8699   AD 58 B8   LDA &B858
+     8699   AD 55 B8   LDA &B855
      869C   85 1F      STA &1F
-     869E   AD 59 B8   LDA &B859
+     869E   AD 56 B8   LDA &B856
      86A1   85 20      STA &20
-     86A3   AD 5A B8   LDA &B85A
+     86A3   AD 57 B8   LDA &B857
      86A6   85 21      STA &21
-     86A8   AD 5B B8   LDA &B85B
+     86A8   AD 58 B8   LDA &B858
      86AB   85 22      STA &22
-     86AD   AD 5C B8   LDA &B85C
+     86AD   AD 59 B8   LDA &B859
      86B0   85 23      STA &23
-     86B2   AD 5D B8   LDA &B85D
+     86B2   AD 5A B8   LDA &B85A
      86B5   85 24      STA &24
-     86B7   AD 5E B8   LDA &B85E
+     86B7   AD 5B B8   LDA &B85B
      86BA   85 25      STA &25
-     86BC   AD 5F B8   LDA &B85F
+     86BC   AD 5C B8   LDA &B85C
      86BF   85 26      STA &26
-     86C1   AD 60 B8   LDA &B860
+     86C1   AD 5D B8   LDA &B85D
      86C4   85 27      STA &27
      86C6   A9 04      LDA #&04
      86C8   1C 34 FE   TRB &FE34
@@ -55795,7 +55795,7 @@ Saving file '3-assembled-output/RASTA.bin'
      86E2   8D 4E FE   STA &FE4E
 .f_reset
      86E5   A9 80      LDA #&80
-     86E7   8D 6E BC   STA &BC6E
+     86E7   8D 6B BC   STA &BC6B
      86EA   A9 15      LDA #&15
      86EC   8D FC 85   STA &85FC
 .f_lists
@@ -55807,7 +55807,7 @@ Saving file '3-assembled-output/RASTA.bin'
      86FD   8D 95 80   STA &8095
      8700   8D BA 80   STA &80BA
      8703   8D A5 22   STA &22A5
-     8706   A9 71      LDA #&71
+     8706   A9 6E      LDA #&6E
      8708   8D 62 80   STA &8062
      870B   A9 B8      LDA #&B8
      870D   8D 63 80   STA &8063
@@ -55826,20 +55826,20 @@ Saving file '3-assembled-output/RASTA.bin'
      8729   A2 07      LDX #&07
 .fen1
      872B   BD 00 40   LDA &4000,X
-     872E   9D 3F B6   STA &B63F,X
+     872E   9D 3C B6   STA &B63C,X
 .fen5
      8731   BD F8 41   LDA &41F8,X
-     8734   9D 47 B6   STA &B647,X
+     8734   9D 44 B6   STA &B644,X
      8737   CA         DEX
      8738   10 F1      BPL &872B
      873A   A9 04      LDA #&04
      873C   1C 34 FE   TRB &FE34
      873F   A2 07      LDX #&07
 .fen3
-     8741   BD 3F B6   LDA &B63F,X
+     8741   BD 3C B6   LDA &B63C,X
 .fen2
      8744   9D 00 40   STA &4000,X
-     8747   BD 47 B6   LDA &B647,X
+     8747   BD 44 B6   LDA &B644,X
 .fen6
      874A   9D F8 41   STA &41F8,X
      874D   CA         DEX
@@ -55859,9 +55859,9 @@ Saving file '3-assembled-output/RASTA.bin'
      876D   A2 00      LDX #&00
 .fen7
      876F   BD 00 40   LDA &4000,X
-     8772   9D 3F B6   STA &B63F,X
+     8772   9D 3C B6   STA &B63C,X
      8775   BD 00 41   LDA &4100,X
-     8778   9D 3F B7   STA &B73F,X
+     8778   9D 3C B7   STA &B73C,X
      877B   8A         TXA
      877C   18         CLC
      877D   69 08      ADC #&08
@@ -55870,9 +55870,9 @@ Saving file '3-assembled-output/RASTA.bin'
      8782   A9 04      LDA #&04
      8784   1C 34 FE   TRB &FE34
 .fen8
-     8787   BD 3F B6   LDA &B63F,X
+     8787   BD 3C B6   LDA &B63C,X
      878A   9D 00 40   STA &4000,X
-     878D   BD 3F B7   LDA &B73F,X
+     878D   BD 3C B7   LDA &B73C,X
      8790   9D 00 41   STA &4100,X
      8793   8A         TXA
      8794   18         CLC
@@ -55885,7 +55885,7 @@ Saving file '3-assembled-output/RASTA.bin'
      87A2   20 C4 22   JSR &22C4
      87A5   20 D7 22   JSR &22D7
      87A8   A9 FF      LDA #&FF
-     87AA   8D 3D B6   STA &B63D
+     87AA   8D 3A B6   STA &B63A
      87AD   8D 5C 82   STA &825C
      87B0   9C 5E 82   STZ &825E
      87B3   9C 00 80   STZ &8000
@@ -55961,9 +55961,9 @@ Saving file '3-assembled-output/RASTA.bin'
 .fds4
      8845   AD 92 88   LDA &8892
      8848   AE 00 80   LDX &8000
-     884B   DD 3C B6   CMP &B63C,X
+     884B   DD 39 B6   CMP &B639,X
      884E   F0 06      BEQ &8856
-     8850   9D 3C B6   STA &B63C,X
+     8850   9D 39 B6   STA &B639,X
      8853   20 94 88   JSR &8894
 .fds5
      8856   AD 92 88   LDA &8892
@@ -56035,13 +56035,13 @@ Saving file '3-assembled-output/RASTA.bin'
      88D0   CD 08 8D   CMP &8D08
      88D3   F0 10      BEQ &88E5
      88D5   8D 08 8D   STA &8D08
-     88D8   A9 3F      LDA #&3F
+     88D8   A9 3C      LDA #&3C
      88DA   8D 16 8D   STA &8D16
      88DD   A9 B7      LDA #&B7
      88DF   8D 17 8D   STA &8D17
      88E2   20 09 8D   JSR &8D09
 .fsu1
-     88E5   A9 3F      LDA #&3F
+     88E5   A9 3C      LDA #&3C
      88E7   8D 29 8B   STA &8B29
      88EA   8D 87 8A   STA &8A87
      88ED   A9 B7      LDA #&B7
@@ -56062,13 +56062,13 @@ Saving file '3-assembled-output/RASTA.bin'
      8916   CD 07 8D   CMP &8D07
      8919   F0 10      BEQ &892B
      891B   8D 07 8D   STA &8D07
-     891E   A9 3F      LDA #&3F
+     891E   A9 3C      LDA #&3C
      8920   8D 16 8D   STA &8D16
      8923   A9 B6      LDA #&B6
      8925   8D 17 8D   STA &8D17
      8928   20 09 8D   JSR &8D09
 .fpr1
-     892B   A9 3F      LDA #&3F
+     892B   A9 3C      LDA #&3C
      892D   8D 29 8B   STA &8B29
      8930   8D 87 8A   STA &8A87
      8933   A9 B6      LDA #&B6
@@ -56238,7 +56238,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8A84   A6 E0      LDX &E0
 .fpr2
 .fpr_ld2
-     8A86   BD 3F B6   LDA &B63F,X
+     8A86   BD 3C B6   LDA &B63C,X
      8A89   85 DF      STA &DF
      8A8B   18         CLC
 .fpr_cx
@@ -56338,7 +56338,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8B25   8D 37 8B   STA &8B37
 .fdf1
 .fpr_ld
-     8B28   B9 3F B6   LDA &B63F,Y
+     8B28   B9 3C B6   LDA &B63C,Y
 .fdf_cr
      8B2B   69 00      ADC #&00
      8B2D   9D 35 11   STA &1135,X
@@ -56402,7 +56402,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8B9A   A0 00      LDY #&00
 .fsyl
 .fsy_ld
-     8B9C   B9 3F B6   LDA &B63F,Y
+     8B9C   B9 3C B6   LDA &B63C,Y
 .fsy_cr
      8B9F   69 00      ADC #&00
      8BA1   9D 35 11   STA &1135,X
@@ -56509,7 +56509,7 @@ Saving file '3-assembled-output/RASTA.bin'
      8C70   18         CLC
 .fcs_l
 .fcs_ld
-     8C71   B9 3F B6   LDA &B63F,Y
+     8C71   B9 3C B6   LDA &B63C,Y
 .fcs_e
      8C74   C9 00      CMP #&00
      8C76   90 2D      BCC &8CA5
@@ -56523,7 +56523,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .fcs_sr
      8C81   99 35 11   STA &1135,Y
 .fcs_ld2
-     8C84   B9 3F B6   LDA &B63F,Y
+     8C84   B9 3C B6   LDA &B63C,Y
 .fcs_m
      8C87   C9 00      CMP #&00
      8C89   B0 16      BCS &8CA1
@@ -56619,7 +56619,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .fhw1
      8D14   8A         TXA
 .fhw_st
-     8D15   99 3F B6   STA &B63F,Y
+     8D15   99 3C B6   STA &B63C,Y
      8D18   CC 06 8D   CPY &8D06
      8D1B   F0 40      BEQ &8D5D
      8D1D   98         TYA
@@ -56759,12 +56759,12 @@ Saving file '3-assembled-output/RASTA.bin'
      8E1A   85 DE      STA &DE
 .fln2
      8E1C   A6 DE      LDX &DE
-     8E1E   BD 28 B6   LDA &B628,X
+     8E1E   BD 25 B6   LDA &B625,X
      8E21   85 E0      STA &E0
-     8E23   BD 32 B6   LDA &B632,X
+     8E23   BD 2F B6   LDA &B62F,X
      8E26   85 E1      STA &E1
-     8E28   BC 33 B6   LDY &B633,X
-     8E2B   BD 29 B6   LDA &B629,X
+     8E28   BC 30 B6   LDY &B630,X
+     8E2B   BD 26 B6   LDA &B626,X
      8E2E   AA         TAX
      8E2F   20 ED 8D   JSR &8DED
      8E32   E6 DE      INC &DE
@@ -56818,15 +56818,15 @@ Saving file '3-assembled-output/RASTA.bin'
      8E89   85 E1      STA &E1
      8E8B   86 DF      STX &DF
      8E8D   A6 E0      LDX &E0
-     8E8F   BD FC B4   LDA &B4FC,X
+     8E8F   BD F9 B4   LDA &B4F9,X
      8E92   85 DE      STA &DE
-     8E94   BD 08 B5   LDA &B508,X
+     8E94   BD 05 B5   LDA &B505,X
      8E97   A6 E1      LDX &E1
-     8E99   DD 08 B5   CMP &B508,X
+     8E99   DD 05 B5   CMP &B505,X
      8E9C   90 15      BCC &8EB3
      8E9E   D0 09      BNE &8EA9
      8EA0   A5 DE      LDA &DE
-     8EA2   DD FC B4   CMP &B4FC,X
+     8EA2   DD F9 B4   CMP &B4F9,X
      8EA5   90 0C      BCC &8EB3
      8EA7   F0 0A      BEQ &8EB3
 .fss7
@@ -56858,14 +56858,14 @@ Saving file '3-assembled-output/RASTA.bin'
 .fss9
      8ED6   60         RTS
 .f_sdot
-     8ED7   BD FC B4   LDA &B4FC,X
+     8ED7   BD F9 B4   LDA &B4F9,X
      8EDA   85 20      STA &20
-     8EDC   BD 08 B5   LDA &B508,X
+     8EDC   BD 05 B5   LDA &B505,X
      8EDF   85 21      STA &21
-     8EE1   BD B4 B4   LDA &B4B4,X
-     8EE4   BC C0 B4   LDY &B4C0,X
+     8EE1   BD B1 B4   LDA &B4B1,X
+     8EE4   BC BD B4   LDY &B4BD,X
      8EE7   20 37 8F   JSR &8F37
-     8EEA   BC CC B4   LDY &B4CC,X
+     8EEA   BC C9 B4   LDY &B4C9,X
      8EED   30 06      BMI &8EF5
      8EEF   49 80      EOR #&80
      8EF1   10 43      BPL &8F36
@@ -56877,10 +56877,10 @@ Saving file '3-assembled-output/RASTA.bin'
      8EFA   90 3A      BCC &8F36
 .fsq2
      8EFC   85 25      STA &25
-     8EFE   BD D8 B4   LDA &B4D8,X
-     8F01   BC E4 B4   LDY &B4E4,X
+     8EFE   BD D5 B4   LDA &B4D5,X
+     8F01   BC E1 B4   LDY &B4E1,X
      8F04   20 37 8F   JSR &8F37
-     8F07   BC F0 B4   LDY &B4F0,X
+     8F07   BC ED B4   LDY &B4ED,X
      8F0A   30 09      BMI &8F15
      8F0C   49 FF      EOR #&FF
      8F0E   38         SEC
@@ -56980,7 +56980,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .fsh_nf0
      8FAE   AE 61 8F   LDX &8F61
      8FB1   BC 1A 80   LDY &801A,X
-     8FB4   BD 08 B5   LDA &B508,X
+     8FB4   BD 05 B5   LDA &B505,X
      8FB7   D9 EA A7   CMP &A7EA,Y
      8FBA   90 03      BCC &8FBF
      8FBC   20 D7 8E   JSR &8ED7
@@ -57410,7 +57410,7 @@ Saving file '3-assembled-output/RASTA.bin'
      92FA   0A         ASL A
      92FB   0A         ASL A
      92FC   18         CLC
-     92FD   69 25      ADC #&25
+     92FD   69 22      ADC #&22
      92FF   85 D2      STA &D2
      9301   A5 D3      LDA &D3
      9303   69 B9      ADC #&B9
@@ -57496,7 +57496,7 @@ Saving file '3-assembled-output/RASTA.bin'
      939E   88         DEY
      939F   10 B8      BPL &9359
      93A1   A6 DE      LDX &DE
-     93A3   BD 10 B6   LDA &B610,X
+     93A3   BD 0D B6   LDA &B60D,X
      93A6   D0 09      BNE &93B1
      93A8   BD 01 80   LDA &8001,X
      93AB   4D F1 80   EOR &80F1
@@ -57528,7 +57528,7 @@ Saving file '3-assembled-output/RASTA.bin'
      93D9   30 F8      BMI &93D3
      93DB   EC F5 80   CPX &80F5
      93DE   D0 F3      BNE &93D3
-     93E0   BD 10 B6   LDA &B610,X
+     93E0   BD 0D B6   LDA &B60D,X
      93E3   F0 EE      BEQ &93D3
      93E5   BD 01 80   LDA &8001,X
      93E8   2D F1 80   AND &80F1
@@ -57589,7 +57589,7 @@ Saving file '3-assembled-output/RASTA.bin'
      9471   30 28      BMI &949B
      9473   AE F5 80   LDX &80F5
 .ft21
-     9476   BD 10 B6   LDA &B610,X
+     9476   BD 0D B6   LDA &B60D,X
      9479   D0 21      BNE &949C
 .ft29
      947B   EC F4 80   CPX &80F4
@@ -58018,16 +58018,16 @@ Saving file '3-assembled-output/RASTA.bin'
      975B   8D F8 97   STA &97F8
      975E   AD A3 84   LDA &84A3
      9761   8D F9 97   STA &97F9
-     9764   A9 3F      LDA #&3F
+     9764   A9 3C      LDA #&3C
      9766   A2 B6      LDX #&B6
 .f_bdisc
      9768   8D E8 97   STA &97E8
      976B   8E E9 97   STX &97E9
      976E   AE 61 8F   LDX &8F61
      9771   AD F9 97   LDA &97F9
-     9774   DD FC B4   CMP &B4FC,X
+     9774   DD F9 B4   CMP &B4F9,X
      9777   AD F8 97   LDA &97F8
-     977A   FD 08 B5   SBC &B508,X
+     977A   FD 05 B5   SBC &B505,X
      977D   B0 72      BCS &97F1
      977F   A0 00      LDY #&00
      9781   8C 63 8F   STY &8F63
@@ -58079,7 +58079,7 @@ Saving file '3-assembled-output/RASTA.bin'
 .fbh3
      97E6   AA         TAX
 .fbh_hw
-     97E7   BD 3F B6   LDA &B63F,X
+     97E7   BD 3C B6   LDA &B63C,X
      97EA   CD FA 97   CMP &97FA
      97ED   90 02      BCC &97F1
      97EF   38         SEC
@@ -58239,63 +58239,63 @@ Saving file '3-assembled-output/RASTA.bin'
 .fpj0
      98F0   20 BD 99   JSR &99BD
      98F3   AE 61 8F   LDX &8F61
-     98F6   BD B4 B4   LDA &B4B4,X
+     98F6   BD B1 B4   LDA &B4B1,X
      98F9   85 9C      STA &9C
-     98FB   BD C0 B4   LDA &B4C0,X
+     98FB   BD BD B4   LDA &B4BD,X
      98FE   85 9D      STA &9D
-     9900   BD CC B4   LDA &B4CC,X
+     9900   BD C9 B4   LDA &B4C9,X
      9903   85 9E      STA &9E
-     9905   BD D8 B4   LDA &B4D8,X
+     9905   BD D5 B4   LDA &B4D5,X
      9908   85 9F      STA &9F
-     990A   BD E4 B4   LDA &B4E4,X
+     990A   BD E1 B4   LDA &B4E1,X
      990D   85 A0      STA &A0
-     990F   BD F0 B4   LDA &B4F0,X
+     990F   BD ED B4   LDA &B4ED,X
      9912   85 A1      STA &A1
-     9914   BD FC B4   LDA &B4FC,X
+     9914   BD F9 B4   LDA &B4F9,X
      9917   85 A2      STA &A2
-     9919   BD 08 B5   LDA &B508,X
+     9919   BD 05 B5   LDA &B505,X
      991C   85 A3      STA &A3
-     991E   BD 14 B5   LDA &B514,X
+     991E   BD 11 B5   LDA &B511,X
      9921   85 A4      STA &A4
-     9923   BD 20 B5   LDA &B520,X
+     9923   BD 1D B5   LDA &B51D,X
      9926   85 24      STA &24
-     9928   BD 2C B5   LDA &B52C,X
+     9928   BD 29 B5   LDA &B529,X
      992B   85 25      STA &25
-     992D   BD 38 B5   LDA &B538,X
+     992D   BD 35 B5   LDA &B535,X
      9930   85 26      STA &26
-     9932   BD 44 B5   LDA &B544,X
+     9932   BD 41 B5   LDA &B541,X
      9935   85 27      STA &27
-     9937   BD 50 B5   LDA &B550,X
+     9937   BD 4D B5   LDA &B54D,X
      993A   85 28      STA &28
-     993C   BD 5C B5   LDA &B55C,X
+     993C   BD 59 B5   LDA &B559,X
      993F   85 29      STA &29
-     9941   BD 68 B5   LDA &B568,X
+     9941   BD 65 B5   LDA &B565,X
      9944   85 2A      STA &2A
-     9946   BD 74 B5   LDA &B574,X
+     9946   BD 71 B5   LDA &B571,X
      9949   85 2B      STA &2B
-     994B   BD 80 B5   LDA &B580,X
+     994B   BD 7D B5   LDA &B57D,X
      994E   85 2C      STA &2C
-     9950   BD 8C B5   LDA &B58C,X
+     9950   BD 89 B5   LDA &B589,X
      9953   85 2D      STA &2D
-     9955   BD 98 B5   LDA &B598,X
+     9955   BD 95 B5   LDA &B595,X
      9958   85 2E      STA &2E
-     995A   BD A4 B5   LDA &B5A4,X
+     995A   BD A1 B5   LDA &B5A1,X
      995D   85 2F      STA &2F
-     995F   BD B0 B5   LDA &B5B0,X
+     995F   BD AD B5   LDA &B5AD,X
      9962   85 30      STA &30
-     9964   BD BC B5   LDA &B5BC,X
+     9964   BD B9 B5   LDA &B5B9,X
      9967   85 31      STA &31
-     9969   BD C8 B5   LDA &B5C8,X
+     9969   BD C5 B5   LDA &B5C5,X
      996C   85 32      STA &32
-     996E   BD D4 B5   LDA &B5D4,X
+     996E   BD D1 B5   LDA &B5D1,X
      9971   85 33      STA &33
-     9973   BD E0 B5   LDA &B5E0,X
+     9973   BD DD B5   LDA &B5DD,X
      9976   85 34      STA &34
-     9978   BD EC B5   LDA &B5EC,X
+     9978   BD E9 B5   LDA &B5E9,X
      997B   85 35      STA &35
-     997D   BD F8 B5   LDA &B5F8,X
+     997D   BD F5 B5   LDA &B5F5,X
      9980   85 36      STA &36
-     9982   BD 04 B6   LDA &B604,X
+     9982   BD 01 B6   LDA &B601,X
      9985   85 37      STA &37
      9987   BD 56 80   LDA &8056,X
      998A   85 8D      STA &8D
@@ -58427,9 +58427,9 @@ Saving file '3-assembled-output/RASTA.bin'
      9AA4   A2 09      LDX #&09
 .fbo1
      9AA6   BD 5C 36   LDA &365C,X
-     9AA9   9D 28 B6   STA &B628,X
+     9AA9   9D 25 B6   STA &B625,X
      9AAC   BD 66 36   LDA &3666,X
-     9AAF   9D 32 B6   STA &B632,X
+     9AAF   9D 2F B6   STA &B62F,X
      9AB2   CA         DEX
      9AB3   10 F1      BPL &9AA6
      9AB5   8E B9 9A   STX &9AB9
@@ -62807,7 +62807,7 @@ Saving file '3-assembled-output/RASTA.bin'
      ACE1   20 D8 82   JSR &82D8
      ACE4   9C C4 AD   STZ &ADC4
      ACE7   A9 80      LDA #&80
-     ACE9   8D 6E BC   STA &BC6E
+     ACE9   8D 6B BC   STA &BC6B
      ACEC   8C CF 81   STY &81CF
      ACEF   4C EF 86   JMP &86EF
 .f_poly2
@@ -62824,7 +62824,7 @@ Saving file '3-assembled-output/RASTA.bin'
      AD06   A2 33      LDX #&33
 .fpo3
      AD08   BD C0 0E   LDA &0EC0,X
-     AD0B   9D 5E BC   STA &BC5E,X
+     AD0B   9D 5B BC   STA &BC5B,X
      AD0E   CA         DEX
      AD0F   10 F7      BPL &AD08
      AD11   A5 DF      LDA &DF
@@ -62961,16 +62961,16 @@ Saving file '3-assembled-output/RASTA.bin'
      ADF3   AD CF 81   LDA &81CF
      ADF6   49 80      EOR #&80
      ADF8   30 05      BMI &ADFF
-     ADFA   FE 10 B6   INC &B610,X
+     ADFA   FE 0D B6   INC &B60D,X
      ADFD   80 0F      BRA &AE0E
 .frl1
-     ADFF   DE 10 B6   DEC &B610,X
+     ADFF   DE 0D B6   DEC &B60D,X
      AE02   80 0A      BRA &AE0E
 .frl2
      AE04   A9 80      LDA #&80
      AE06   2C CF 81   BIT &81CF
      AE09   30 03      BMI &AE0E
-     AE0B   DE 10 B6   DEC &B610,X
+     AE0B   DE 0D B6   DEC &B60D,X
 .frl4
      AE0E   20 C7 81   JSR &81C7
      AE11   20 F7 80   JSR &80F7
@@ -62994,7 +62994,7 @@ Saving file '3-assembled-output/RASTA.bin'
      AE33   D0 F0      BNE &AE25
      AE35   9C F3 95   STZ &95F3
      AE38   A9 FF      LDA #&FF
-     AE3A   8D 3C B6   STA &B63C
+     AE3A   8D 39 B6   STA &B639
      AE3D   A9 00      LDA #&00
      AE3F   20 C4 22   JSR &22C4
      AE42   20 D7 22   JSR &22D7
@@ -63013,22 +63013,22 @@ Saving file '3-assembled-output/RASTA.bin'
      AE5D   A9 00      LDA #&00
      AE5F   99 C0 1D   STA &1DC0,Y
      AE62   8C BA AE   STY &AEBA
-     AE65   B9 3A BC   LDA &BC3A,Y
+     AE65   B9 37 BC   LDA &BC37,Y
      AE68   4A         LSR A
      AE69   4A         LSR A
      AE6A   29 FE      AND #&FE
      AE6C   09 40      ORA #&40
      AE6E   85 DD      STA &DD
-     AE70   B9 25 BC   LDA &BC25,Y
+     AE70   B9 22 BC   LDA &BC22,Y
      AE73   29 FC      AND #&FC
      AE75   0A         ASL A
      AE76   85 DC      STA &DC
      AE78   90 02      BCC &AE7C
      AE7A   E6 DD      INC &DD
-     AE7C   B9 25 BC   LDA &BC25,Y
+     AE7C   B9 22 BC   LDA &BC22,Y
      AE7F   29 03      AND #&03
      AE81   AA         TAX
-     AE82   B9 3A BC   LDA &BC3A,Y
+     AE82   B9 37 BC   LDA &BC37,Y
      AE85   29 07      AND #&07
      AE87   A8         TAY
      AE88   AD D0 81   LDA &81D0
@@ -63075,9 +63075,9 @@ Saving file '3-assembled-output/RASTA.bin'
      AEC5   C0 15      CPY #&15
      AEC7   B0 17      BCS &AEE0
      AEC9   AD F0 25   LDA &25F0
-     AECC   99 3A BC   STA &BC3A,Y
+     AECC   99 37 BC   STA &BC37,Y
      AECF   8A         TXA
-     AED0   99 25 BC   STA &BC25,Y
+     AED0   99 22 BC   STA &BC22,Y
      AED3   A5 82      LDA &82
      AED5   C9 50      CMP #&50
      AED7   A9 02      LDA #&02
@@ -63108,14 +63108,14 @@ Saving file '3-assembled-output/RASTA.bin'
      AF00   B0 02      BCS &AF04
      AF02   A0 00      LDY #&00
 .v1
-     AF04   BD 6E BC   LDA &BC6E,X
+     AF04   BD 6B BC   LDA &BC6B,X
      AF07   F0 07      BEQ &AF10
      AF09   0A         ASL A
      AF0A   A9 FF      LDA #&FF
      AF0C   69 00      ADC #&00
      AF0E   80 03      BRA &AF13
 .v3
-     AF10   BD 5E BC   LDA &BC5E,X
+     AF10   BD 5B BC   LDA &BC5B,X
 .v4
      AF13   D9 81 AF   CMP &AF81,Y
      AF16   B0 03      BCS &AF1B
@@ -63889,218 +63889,217 @@ End macro FLHW
      B3B5
 .f_flt
      B3B6   AD A5 22   LDA &22A5
-     B3B9   F0 30      BEQ &B3EB
-     B3BB   AD 77 08   LDA &0877
-     B3BE   0D E0 1D   ORA &1DE0
-     B3C1   0D E2 1D   ORA &1DE2
-     B3C4   D0 25      BNE &B3EB
-     B3C6   AD DF 1D   LDA &1DDF
-     B3C9   F0 20      BEQ &B3EB
-     B3CB   49 80      EOR #&80
-     B3CD   85 10      STA &10
-     B3CF   AD E1 1D   LDA &1DE1
-     B3D2   C9 C0      CMP #&C0
-     B3D4   B0 15      BCS &B3EB
-     B3D6   E9 5F      SBC #&5F
-     B3D8   85 11      STA &11
-     B3DA   AD 93 88   LDA &8893
-     B3DD   4A         LSR A
-     B3DE   6A         ROR A
-     B3DF   8D E3 1D   STA &1DE3
-     B3E2   AE 4A 96   LDX &964A
-     B3E5   AC 3F 96   LDY &963F
-     B3E8   20 2E 23   JSR &232E
+     B3B9   F0 2D      BEQ &B3E8
+     B3BB   AD E0 1D   LDA &1DE0
+     B3BE   0D E2 1D   ORA &1DE2
+     B3C1   D0 25      BNE &B3E8
+     B3C3   AD DF 1D   LDA &1DDF
+     B3C6   F0 20      BEQ &B3E8
+     B3C8   49 80      EOR #&80
+     B3CA   85 10      STA &10
+     B3CC   AD E1 1D   LDA &1DE1
+     B3CF   C9 C0      CMP #&C0
+     B3D1   B0 15      BCS &B3E8
+     B3D3   E9 5F      SBC #&5F
+     B3D5   85 11      STA &11
+     B3D7   AD 93 88   LDA &8893
+     B3DA   4A         LSR A
+     B3DB   6A         ROR A
+     B3DC   8D E3 1D   STA &1DE3
+     B3DF   AE 4A 96   LDX &964A
+     B3E2   AC 3F 96   LDY &963F
+     B3E5   20 2E 23   JSR &232E
 .flt9
-     B3EB   4C D6 93   JMP &93D6
+     B3E8   4C D6 93   JMP &93D6
 .F_HANGAR
-     B3EE   A2 14      LDX #&14
-     B3F0   A0 B4      LDY #&B4
-     B3F2   20 FC B3   JSR &B3FC
-     B3F5   20 C4 84   JSR &84C4
-     B3F8   A2 0E      LDX #&0E
-     B3FA   A0 8E      LDY #&8E
+     B3EB   A2 11      LDX #&11
+     B3ED   A0 B4      LDY #&B4
+     B3EF   20 F9 B3   JSR &B3F9
+     B3F2   20 C4 84   JSR &84C4
+     B3F5   A2 0E      LDX #&0E
+     B3F7   A0 8E      LDY #&8E
 .fhg_pat
-     B3FC   8E D3 85   STX &85D3
-     B3FF   8C D4 85   STY &85D4
-     B402   60         RTS
+     B3F9   8E D3 85   STX &85D3
+     B3FC   8C D4 85   STY &85D4
+     B3FF   60         RTS
 .F_HANG0
-     B403   A2 02      LDX #&02
+     B400   A2 02      LDX #&02
 .fhg0
-     B405   BD 11 B4   LDA &B411,X
-     B408   9D A7 22   STA &22A7,X
-     B40B   CA         DEX
-     B40C   10 F7      BPL &B405
-     B40E   4C E5 86   JMP &86E5
+     B402   BD 0E B4   LDA &B40E,X
+     B405   9D A7 22   STA &22A7,X
+     B408   CA         DEX
+     B409   10 F7      BPL &B402
+     B40B   4C E5 86   JMP &86E5
 .fhlt
-     B411   18
-     B412   18
-     B413   E8
+     B40E   18
+     B40F   18
+     B410   E8
 .f_hback
-     B414   A2 03      LDX #&03
+     B411   A2 03      LDX #&03
 .fhb0
-     B416   9E D0 0E   STZ &0ED0,X
-     B419   9E F0 0E   STZ &0EF0,X
-     B41C   CA         DEX
-     B41D   10 F7      BPL &B416
-     B41F   A9 5A      LDA #&5A
-     B421   8D F3 91   STA &91F3
-     B424   A9 BC      LDA #&BC
-     B426   8D F4 91   STA &91F4
-     B429   A9 5C      LDA #&5C
-     B42B   8D EA 91   STA &91EA
-     B42E   A9 BC      LDA #&BC
-     B430   8D EB 91   STA &91EB
-     B433   64 E0      STZ &E0
-     B435   A9 FF      LDA #&FF
-     B437   85 E1      STA &E1
-     B439   A2 00      LDX #&00
-     B43B   20 E9 91   JSR &91E9
-     B43E   A9 10      LDA #&10
-     B440   AC 4F BC   LDY &BC4F
-     B443   20 90 B4   JSR &B490
-     B446   A2 01      LDX #&01
-     B448   20 E9 91   JSR &91E9
-     B44B   AD 4F BC   LDA &BC4F
-     B44E   A0 C0      LDY #&C0
-     B450   20 90 B4   JSR &B490
-     B453   A9 00      LDA #&00
-     B455   20 E1 8D   JSR &8DE1
-     B458   8D CA 0F   STA &0FCA
-     B45B   8D C9 0F   STA &0FC9
-     B45E   A9 02      LDA #&02
-     B460   85 E0      STA &E0
-     B462   A9 FE      LDA #&FE
-     B464   85 E1      STA &E1
-     B466   A2 0A      LDX #&0A
+     B413   9E D0 0E   STZ &0ED0,X
+     B416   9E F0 0E   STZ &0EF0,X
+     B419   CA         DEX
+     B41A   10 F7      BPL &B413
+     B41C   A9 57      LDA #&57
+     B41E   8D F3 91   STA &91F3
+     B421   A9 BC      LDA #&BC
+     B423   8D F4 91   STA &91F4
+     B426   A9 59      LDA #&59
+     B428   8D EA 91   STA &91EA
+     B42B   A9 BC      LDA #&BC
+     B42D   8D EB 91   STA &91EB
+     B430   64 E0      STZ &E0
+     B432   A9 FF      LDA #&FF
+     B434   85 E1      STA &E1
+     B436   A2 00      LDX #&00
+     B438   20 E9 91   JSR &91E9
+     B43B   A9 10      LDA #&10
+     B43D   AC 4C BC   LDY &BC4C
+     B440   20 8D B4   JSR &B48D
+     B443   A2 01      LDX #&01
+     B445   20 E9 91   JSR &91E9
+     B448   AD 4C BC   LDA &BC4C
+     B44B   A0 C0      LDY #&C0
+     B44D   20 8D B4   JSR &B48D
+     B450   A9 00      LDA #&00
+     B452   20 E1 8D   JSR &8DE1
+     B455   8D CA 0F   STA &0FCA
+     B458   8D C9 0F   STA &0FC9
+     B45B   A9 02      LDA #&02
+     B45D   85 E0      STA &E0
+     B45F   A9 FE      LDA #&FE
+     B461   85 E1      STA &E1
+     B463   A2 0A      LDX #&0A
 .fhb2
-     B468   86 DE      STX &DE
-     B46A   BD 4F BC   LDA &BC4F,X
-     B46D   A8         TAY
-     B46E   C8         INY
-     B46F   20 90 B4   JSR &B490
-     B472   A6 DE      LDX &DE
-     B474   CA         DEX
-     B475   10 F1      BPL &B468
-     B477   A9 10      LDA #&10
-     B479   85 E1      STA &E1
-     B47B   A9 F8      LDA #&F8
+     B465   86 DE      STX &DE
+     B467   BD 4C BC   LDA &BC4C,X
+     B46A   A8         TAY
+     B46B   C8         INY
+     B46C   20 8D B4   JSR &B48D
+     B46F   A6 DE      LDX &DE
+     B471   CA         DEX
+     B472   10 F1      BPL &B465
+     B474   A9 10      LDA #&10
+     B476   85 E1      STA &E1
+     B478   A9 F8      LDA #&F8
 .fhb3
-     B47D   85 E0      STA &E0
-     B47F   AA         TAX
-     B480   AC 4F BC   LDY &BC4F
-     B483   20 ED 8D   JSR &8DED
-     B486   A5 E0      LDA &E0
-     B488   38         SEC
-     B489   E9 08      SBC #&08
-     B48B   D0 F0      BNE &B47D
-     B48D   4C 0E 8E   JMP &8E0E
+     B47A   85 E0      STA &E0
+     B47C   AA         TAX
+     B47D   AC 4C BC   LDY &BC4C
+     B480   20 ED 8D   JSR &8DED
+     B483   A5 E0      LDA &E0
+     B485   38         SEC
+     B486   E9 08      SBC #&08
+     B488   D0 F0      BNE &B47A
+     B48A   4C 0E 8E   JMP &8E0E
 .fh_rect
-     B490   8D E0 0E   STA &0EE0
-     B493   8D E1 0E   STA &0EE1
-     B496   8C E2 0E   STY &0EE2
-     B499   8C E3 0E   STY &0EE3
-     B49C   A5 E0      LDA &E0
-     B49E   8D C0 0E   STA &0EC0
-     B4A1   8D C3 0E   STA &0EC3
-     B4A4   A5 E1      LDA &E1
-     B4A6   8D C1 0E   STA &0EC1
-     B4A9   8D C2 0E   STA &0EC2
-     B4AC   A9 04      LDA #&04
-     B4AE   8D C8 0F   STA &0FC8
-     B4B1   4C 89 23   JMP &2389
+     B48D   8D E0 0E   STA &0EE0
+     B490   8D E1 0E   STA &0EE1
+     B493   8C E2 0E   STY &0EE2
+     B496   8C E3 0E   STY &0EE3
+     B499   A5 E0      LDA &E0
+     B49B   8D C0 0E   STA &0EC0
+     B49E   8D C3 0E   STA &0EC3
+     B4A1   A5 E1      LDA &E1
+     B4A3   8D C1 0E   STA &0EC1
+     B4A6   8D C2 0E   STA &0EC2
+     B4A9   A9 04      LDA #&04
+     B4AB   8D C8 0F   STA &0FC8
+     B4AE   4C 89 23   JMP &2389
 .B6_CODE_END
 .F_RP
-     B4B4
+     B4B1
 .F_TMR
-     B610
+     B60D
 .F_BX
-     B628
+     B625
 .F_BY
-     B632
+     B62F
 .F_DCOL
-     B63C
+     B639
 .f_tcol
-     B63E
+     B63B
 .F_HW
-     B63F
+     B63C
 .F_HW2
-     B73F
+     B73C
 .f_zsv
-     B83F
+     B83C
 .F_SR
-     B871
+     B86E
 .F_INIT
-     B893   A2 21      LDX #&21
+     B890   A2 21      LDX #&21
 .fin0
-     B895   B5 06      LDA &06,X
-     B897   9D 71 B8   STA &B871,X
-     B89A   CA         DEX
-     B89B   10 F8      BPL &B895
-     B89D   20 35 24   JSR &2435
-     B8A0   A2 21      LDX #&21
+     B892   B5 06      LDA &06,X
+     B894   9D 6E B8   STA &B86E,X
+     B897   CA         DEX
+     B898   10 F8      BPL &B892
+     B89A   20 35 24   JSR &2435
+     B89D   A2 21      LDX #&21
 .fin4
-     B8A2   BD 71 B8   LDA &B871,X
-     B8A5   95 06      STA &06,X
-     B8A7   CA         DEX
-     B8A8   10 F8      BPL &B8A2
-     B8AA   A9 04      LDA #&04
-     B8AC   1C 34 FE   TRB &FE34
-     B8AF   A9 40      LDA #&40
-     B8B1   8D B9 B8   STA &B8B9
-     B8B4   A9 00      LDA #&00
-     B8B6   AA         TAX
+     B89F   BD 6E B8   LDA &B86E,X
+     B8A2   95 06      STA &06,X
+     B8A4   CA         DEX
+     B8A5   10 F8      BPL &B89F
+     B8A7   A9 04      LDA #&04
+     B8A9   1C 34 FE   TRB &FE34
+     B8AC   A9 40      LDA #&40
+     B8AE   8D B6 B8   STA &B8B6
+     B8B1   A9 00      LDA #&00
+     B8B3   AA         TAX
 .fin3
-     B8B7   9D 00 40   STA &4000,X
-     B8BA   E8         INX
-     B8BB   D0 FA      BNE &B8B7
-     B8BD   EE B9 B8   INC &B8B9
-     B8C0   AC B9 B8   LDY &B8B9
-     B8C3   C0 70      CPY #&70
-     B8C5   D0 F0      BNE &B8B7
-     B8C7   A9 80      LDA #&80
-     B8C9   8D 6E BC   STA &BC6E
-     B8CC   A9 00      LDA #&00
-     B8CE   8D 19 80   STA &8019
-     B8D1   8D 64 80   STA &8064
-     B8D4   8D 95 80   STA &8095
-     B8D7   8D BA 80   STA &80BA
-     B8DA   8D BA 1B   STA &1BBA
-     B8DD   A2 14      LDX #&14
+     B8B4   9D 00 40   STA &4000,X
+     B8B7   E8         INX
+     B8B8   D0 FA      BNE &B8B4
+     B8BA   EE B6 B8   INC &B8B6
+     B8BD   AC B6 B8   LDY &B8B6
+     B8C0   C0 70      CPY #&70
+     B8C2   D0 F0      BNE &B8B4
+     B8C4   A9 80      LDA #&80
+     B8C6   8D 6B BC   STA &BC6B
+     B8C9   A9 00      LDA #&00
+     B8CB   8D 19 80   STA &8019
+     B8CE   8D 64 80   STA &8064
+     B8D1   8D 95 80   STA &8095
+     B8D4   8D BA 80   STA &80BA
+     B8D7   8D BA 1B   STA &1BBA
+     B8DA   A2 14      LDX #&14
 .fin1
-     B8DF   9D D0 0F   STA &0FD0,X
-     B8E2   9D C0 1D   STA &1DC0,X
-     B8E5   CA         DEX
-     B8E6   10 F7      BPL &B8DF
-     B8E8   60         RTS
-     B8E9
+     B8DC   9D D0 0F   STA &0FD0,X
+     B8DF   9D C0 1D   STA &1DC0,X
+     B8E2   CA         DEX
+     B8E3   10 F7      BPL &B8DC
+     B8E5   60         RTS
+     B8E6
 .F_TM
-     B925
+     B922
 .F_DSX
-     BC25
+     BC22
 .F_DSY
-     BC3A
+     BC37
 .HFY
-     BC4F   6A
-     BC50   6B
-     BC51   6D
-     BC52   6E
-     BC53   70
-     BC54   72
-     BC55   75
-     BC56   7A
-     BC57   80
-     BC58   8B
-     BC59   A1
+     BC4C   6A
+     BC4D   6B
+     BC4E   6D
+     BC4F   6E
+     BC50   70
+     BC51   72
+     BC52   75
+     BC53   7A
+     BC54   80
+     BC55   8B
+     BC56   A1
 .HPWL
-     BC5A   08
-     BC5B   88
+     BC57   08
+     BC58   88
 .HPWH
-     BC5C   31
-     BC5D   41
+     BC59   31
+     BC5A   41
 .F_SLV
-     BC5E
+     BC5B
 .B6_END
-Bank 6: frame layer &8000-&B4B3 , data &B63F -&BC91  free 878 
+Bank 6: frame layer &8000-&B4B0 , data &B63C -&BC8E  free 881 
 Saving file '3-assembled-output/BANK6.bin'
 sunref: the sun's parking (passive): 251 bytes at &0B9D-&0C97 (code to &0C71, SUNPK &0C72, SUNPF &0C97), station heap &0C98, 7 sites
   &30CE           part 14: JSR WPLS      20 87 60 -> 20 6C 0C
@@ -64510,7 +64509,7 @@ sunref: the sun's parking, the sun's edge, the clouds' seed, MV40's K2: 245 byte
      10CC   06
      10CD   09
      10CE   00 80
-     10D0   92 3C
+     10D0   8F 3C
      10D2   77 11
      10D4   04
      10D5   09
